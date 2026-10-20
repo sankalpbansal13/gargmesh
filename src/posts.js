@@ -1,4 +1,5 @@
 const db = require('./db');
+const { todayKolkata, isLive } = require('./blog-schedule');
 
 function safeJson(raw, fallback) {
   if (raw == null || raw === '') return fallback;
@@ -27,27 +28,38 @@ function hydratePost(row) {
     body: safeJson(row.body, []),
     faq: safeJson(row.faq, []),
     deleted: row.deleted ? 1 : 0,
+    publish_on: row.publish_on || '',
     created_at: row.created_at
   };
 }
 
-function listPosts({ includeDeleted = false, q = '' } = {}) {
+function listPosts({ includeDeleted = false, q = '', publishedOnly = false } = {}) {
   let sql = 'SELECT * FROM posts WHERE 1=1';
   const params = [];
   if (!includeDeleted) sql += ' AND deleted = 0';
   else sql += ' AND deleted = 1';
+  if (publishedOnly) {
+    sql += " AND (publish_on IS NULL OR publish_on = '' OR publish_on <= ?)";
+    params.push(todayKolkata());
+  }
   if (q) {
     sql += ' AND (title LIKE ? OR excerpt LIKE ? OR slug LIKE ?)';
     const like = '%' + q + '%';
     params.push(like, like, like);
   }
-  sql += ' ORDER BY id DESC';
+  if (publishedOnly) {
+    sql += " ORDER BY CASE WHEN publish_on IS NULL OR publish_on = '' THEN 1 ELSE 0 END, publish_on DESC, id DESC";
+  } else {
+    sql += ' ORDER BY id DESC';
+  }
   return db.prepare(sql).all(...params).map(hydratePost);
 }
 
-function findBySlug(slug) {
+function findBySlug(slug, { publishedOnly = false } = {}) {
   const row = db.prepare('SELECT * FROM posts WHERE slug = ? AND deleted = 0').get(slug);
-  return hydratePost(row);
+  const post = hydratePost(row);
+  if (publishedOnly && post && !isLive(post)) return null;
+  return post;
 }
 
 function findById(id) {

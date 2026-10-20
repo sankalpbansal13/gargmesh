@@ -682,7 +682,7 @@ app.get('/contact', (req, res) => {
 app.get('/blog', (req, res) => {
   const perPage = 9;
   const currentPage = Math.max(1, parseInt(req.query.page, 10) || 1);
-  const all = listPosts({ includeDeleted: false });
+  const all = listPosts({ includeDeleted: false, publishedOnly: true });
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const pagePosts = all.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -697,9 +697,9 @@ app.get('/blog', (req, res) => {
 });
 
 app.get('/blog/:slug', (req, res) => {
-  const post = findBlogPost(req.params.slug);
+  const post = findBlogPost(req.params.slug, { publishedOnly: true });
   if (!post) return res.status(404).render('404', { title: 'Blog Post Not Found' });
-  const related = listPosts({ includeDeleted: false }).filter(p => p.slug !== post.slug).slice(0, 3);
+  const related = listPosts({ includeDeleted: false, publishedOnly: true }).filter(p => p.slug !== post.slug).slice(0, 3);
   const { renderBody } = require('./blog-render');
   const bodyHtml = renderBody(post.body || []);
   const breadcrumb = {
@@ -775,7 +775,7 @@ app.get('/sitemap.xml', (req, res) => {
     xml += `  <url><loc>${esc(base + p)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
   });
   try {
-    listPosts({ includeDeleted: false }).forEach(p => {
+    listPosts({ includeDeleted: false, publishedOnly: true }).forEach(p => {
       xml += `  <url><loc>${esc(base + '/blog/' + p.slug)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>\n`;
     });
   } catch (e) {}

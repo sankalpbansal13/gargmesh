@@ -163,6 +163,7 @@ addColumnIfMissing('product_images', 'height', 'INTEGER');
 addColumnIfMissing('designs', 'admin_edited', 'INTEGER DEFAULT 0');
 addColumnIfMissing('designs', 'custom', 'INTEGER DEFAULT 0');
 addColumnIfMissing('posts', 'admin_edited', 'INTEGER DEFAULT 0');
+addColumnIfMissing('posts', 'publish_on', 'TEXT');
 addColumnIfMissing('enquiries', 'status', "TEXT DEFAULT 'new'");
 addColumnIfMissing('enquiries', 'note', 'TEXT');
 

@@ -371,9 +371,13 @@ HTML-escapes by default. **Not** full Markdown (no links syntax, no images in di
 
 ### Adding a post
 
-1. Create `src/blog/p26.js` exporting the object.  
+1. Create `src/blog/pXX.js` exporting the object.  
 2. `require` it in `src/blog-data.js` posts array.  
 3. Sitemap picks it up automatically via `blog-data.posts`.
+
+### Scheduled queue
+
+`src/blog/queue/` holds posts that are not public until `publish_on`. `src/blog-schedule.js` stamps the first post at `2026-10-22` and then one every two days, using the Asia/Kolkata date. Public list, post page and sitemap hide future posts. No cron and no external subscription. Admin still sees the queue, marked with the go-live date. `posts.publish_on` is added in `db.js` and filled by `seed-blog.js`.
 
 ---
 

@@ -19,12 +19,13 @@ function ensureBlogPosts() {
     "SELECT id FROM posts WHERE deleted = 1 AND (slug = ? OR slug LIKE ?)"
   );
   const insert = db.prepare(`
-    INSERT INTO posts (slug, title, date, author, excerpt, meta_description, meta_keywords, tldr, body, faq, deleted, admin_edited)
-    VALUES (@slug, @title, @date, @author, @excerpt, @meta_description, @meta_keywords, @tldr, @body, @faq, 0, 0)
+    INSERT INTO posts (slug, title, date, author, excerpt, meta_description, meta_keywords, tldr, body, faq, deleted, admin_edited, publish_on)
+    VALUES (@slug, @title, @date, @author, @excerpt, @meta_description, @meta_keywords, @tldr, @body, @faq, 0, 0, @publish_on)
   `);
   const update = db.prepare(`
     UPDATE posts SET title=@title, date=@date, author=@author, excerpt=@excerpt,
-      meta_description=@meta_description, meta_keywords=@meta_keywords, tldr=@tldr, body=@body, faq=@faq
+      meta_description=@meta_description, meta_keywords=@meta_keywords, tldr=@tldr, body=@body, faq=@faq,
+      publish_on=@publish_on
     WHERE id=@id AND IFNULL(admin_edited, 0) = 0
   `);
 
@@ -43,7 +44,8 @@ function ensureBlogPosts() {
         meta_keywords: p.meta_keywords || '',
         tldr: JSON.stringify(Array.isArray(p.tldr) ? p.tldr : []),
         body: JSON.stringify(Array.isArray(p.body) ? p.body : []),
-        faq: JSON.stringify(Array.isArray(p.faq) ? p.faq : [])
+        faq: JSON.stringify(Array.isArray(p.faq) ? p.faq : []),
+        publish_on: p.publish_on || null
       };
       const current = exists.get(p.slug);
       if (current) {

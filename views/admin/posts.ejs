@@ -28,6 +28,8 @@
         <div class="admin-row-title">
           <% if (p.deleted) { %>
           <%= p.title %> <span class="cover-badge">Deleted</span>
+          <% } else if (p.publish_on && today && p.publish_on > today) { %>
+          <%= p.title %> <span class="cover-badge">Goes live <%= p.date %></span>
           <% } else { %>
           <a href="/blog/<%= p.slug %>" target="_blank" rel="noopener"><%= p.title %></a>
           <% } %>
