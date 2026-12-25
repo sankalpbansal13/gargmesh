@@ -13,6 +13,7 @@ const db = require('./db');
 const { run: seedRun } = require('./seed');
 const { requireAuth } = require('./middleware/auth');
 const { listPosts, findBySlug: findBlogPost } = require('./posts');
+const { profiles, guideGroups } = require('./blog-buying-guides');
 const { findByName: findCity, cities: cityCatalog } = require('./city-data');
 const { sectors: sectorList, findBySlug: findSector, byCity: localitiesByCity, groupedByCity, relatedLocalities } = require('./sector-data');
 const { safeRedirectPath } = require('./safe-redirect');
@@ -694,9 +695,14 @@ app.get('/blog', (req, res) => {
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const pagePosts = all.slice((currentPage - 1) * perPage, currentPage * perPage);
+  const guides = currentPage === 1 ? guideGroups.map(group => ({
+    title: group.title,
+    posts: group.slugs.map(slug => all.find(post => post.slug === slug)).filter(Boolean)
+  })).filter(group => group.posts.length) : [];
   res.render('blog', {
     title: 'Blog — Mesh Guides & Tips | Garg Industrial Mesh',
     posts: pagePosts,
+    guides,
     currentPage,
     totalPages,
     total,
@@ -707,7 +713,11 @@ app.get('/blog', (req, res) => {
 app.get('/blog/:slug', (req, res) => {
   const post = findBlogPost(req.params.slug);
   if (!post) return res.status(404).render('404', { title: 'Blog Post Not Found' });
-  const related = listPosts({ includeDeleted: false }).filter(p => p.slug !== post.slug).slice(0, 3);
+  const profile = profiles[post.slug];
+  const all = listPosts({ includeDeleted: false });
+  const related = profile
+    ? profile.related.map(slug => all.find(candidate => candidate.slug === slug)).filter(Boolean)
+    : all.filter(candidate => candidate.slug !== post.slug).slice(0, 3);
   const { renderBody } = require('./blog-render');
   const bodyHtml = renderBody(post.body || []);
   const breadcrumb = {
@@ -727,11 +737,12 @@ app.get('/blog/:slug', (req, res) => {
   const faqLd = (post.faq && post.faq.length) ? {"@context":"https://schema.org","@type":"FAQPage","mainEntity":post.faq.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))} : null;
   const extraLd = faqLd ? [breadcrumb, articleLd, faqLd] : [breadcrumb, articleLd];
   res.locals.waText = `Hi Garg Industrial Mesh, I just read your article "${post.title}" and would like a quote.`;
+  if (profile) res.locals.waText += '\n\n' + profile.fields.map(field => field + ': ').join('\n');
   res.render('post', {
     title: post.title + ' | Garg Industrial Mesh Blog',
     meta_description: post.meta_description,
     meta_keywords: post.meta_keywords,
-    post, related, bodyHtml,
+    post, related, bodyHtml, profile,
     extraLd, page: 'post'
   });
 });

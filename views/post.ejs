@@ -51,13 +51,24 @@
       </div>
       <% } %>
 
+      <% if (profile && profile.product) { %>
+      <p>
+        <a class="btn btn-ghost" href="/products/<%= profile.product %>"><%= profile.label %></a>
+        <% if (profile.extraProduct) { %><a class="btn btn-ghost" href="/products/<%= profile.extraProduct %>"><%= profile.extraLabel %></a><% } %>
+        <% if (profile.project) { %><a class="btn btn-ghost" href="/projects#<%= profile.project %>">See the supply project</a><% } %>
+      </p>
+      <% } %>
       <div class="post-cta">
         <span class="eyebrow">Need this product?</span>
         <h2>Get a free quote from Garg Industrial Mesh</h2>
-        <p style="color:var(--muted);margin-bottom:var(--sp-4)">Call or WhatsApp us for price &amp; availability within minutes.</p>
+        <% if (profile) { %>
+        <p>Send what you know. The WhatsApp message includes a checklist for this product.</p>
+        <% } else { %>
+        <p>Call or WhatsApp us to confirm price and availability.</p>
+        <% } %>
         <div class="contact-cta" style="justify-content:center">
           <a href="tel:<%= site.phone %>" class="btn btn-orange" data-ga="call"><%- include('partials/_icon', {name:'phone', size:18}) %> Call <%= site.phone %></a>
-          <a href="https://wa.me/<%= site.whatsapp %>?text=Hi%20Garg%20Industrial%20Mesh%2C%20I%20just%20read%20your%20article%20%22<%= encodeURIComponent(post.title) %>%22%20and%20would%20like%20a%20quote." class="btn btn-wa" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:18}) %> WhatsApp</a>
+          <a href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent(waText) %>" class="btn btn-wa" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:18}) %> WhatsApp</a>
         </div>
       </div>
 
