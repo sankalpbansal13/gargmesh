@@ -6,7 +6,7 @@
   <div class="admin-toolbar">
     <a href="/admin/posts/new" class="btn btn-amber btn-sm">+ Add post</a>
     <% if (showDeleted) { %>
-    <a href="/admin/posts" class="btn btn-ghost btn-sm">View live posts</a>
+    <a href="/admin/posts" class="btn btn-ghost btn-sm">View posts</a>
     <% } else { %>
     <a href="/admin/posts?deleted=1" class="btn btn-ghost btn-sm">View deleted</a>
     <a href="/blog" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">View blog</a>
@@ -28,13 +28,16 @@
         <div class="admin-row-title">
           <% if (p.deleted) { %>
           <%= p.title %> <span class="cover-badge">Deleted</span>
+          <% } else if (p.scheduled) { %>
+          <%= p.title %> <span class="cover-badge">Scheduled</span>
           <% } else { %>
           <a href="/blog/<%= p.slug %>" target="_blank" rel="noopener"><%= p.title %></a>
           <% } %>
         </div>
         <div class="admin-row-meta">
           /blog/<%= p.slug %>
-          <% if (p.date) { %> · <%= p.date %><% } %>
+          <% if (!p.deleted && p.scheduled) { %><br>Publishes <%= new Date(p.publish_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) %> IST
+          <% } else if (p.date) { %> · <%= p.date %><% } %>
         </div>
       </div>
       <div class="admin-row-actions">

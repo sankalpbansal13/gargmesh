@@ -72,6 +72,11 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at TEXT DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS blog_schedule (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  started_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT UNIQUE NOT NULL,
@@ -163,6 +168,7 @@ addColumnIfMissing('product_images', 'height', 'INTEGER');
 addColumnIfMissing('designs', 'admin_edited', 'INTEGER DEFAULT 0');
 addColumnIfMissing('designs', 'custom', 'INTEGER DEFAULT 0');
 addColumnIfMissing('posts', 'admin_edited', 'INTEGER DEFAULT 0');
+addColumnIfMissing('posts', 'publish_at', 'TEXT');
 addColumnIfMissing('enquiries', 'status', "TEXT DEFAULT 'new'");
 addColumnIfMissing('enquiries', 'note', 'TEXT');
 

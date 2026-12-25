@@ -1,4 +1,5 @@
 // Blog post aggregator. Each post lives in its own file under src/blog/ for maintainability.
+const scheduledPosts = require('./blog/scheduled');
 const posts = [
   require('./blog/p01'),
   require('./blog/p02'),
@@ -64,11 +65,12 @@ const posts = [
   require('./blog/p62'),
   require('./blog/p63'),
   require('./blog/p64'),
-  require('./blog/p65')
+  require('./blog/p65'),
+  ...scheduledPosts
 ];
 
 function findBySlug(slug) {
   return posts.find(p => p.slug === slug);
 }
 
-module.exports = { posts, findBySlug };
+module.exports = { posts, scheduledPosts, findBySlug };

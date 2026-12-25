@@ -44,6 +44,15 @@
   }
 };
 
+for (const post of require('./blog/scheduled')) {
+  if (!post.buyingGuide) continue;
+  profiles[post.slug] = {
+    ...post.buyingGuide,
+    fields: ['Application', 'Material and dimensions', 'Quantity', 'Delivery PIN code'],
+    related: Object.keys(profiles).filter(slug => profiles[slug].product === post.buyingGuide.product).slice(0, 3)
+  };
+}
+
 const guideGroups = [
   { title: 'For contractors and business buyers', slugs: [
     'chain-link-fence-cost-per-sqft-noida-2026',

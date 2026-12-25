@@ -370,6 +370,10 @@ Supports only:
 
 HTML-escapes by default. **Not** full Markdown (no links syntax, no images in dialect).
 
+### Scheduled posts
+
+The 35 guides in `src/blog/scheduled.js` are seeded with release times spaced 48 hours apart, starting 48 hours after the schedule is first created in the persistent SQLite database. Future posts are excluded from the public index, direct URLs and sitemap. Admin ? Blog includes them and shows their India-time release dates.
+
 ### Adding a post
 
 1. Create `src/blog/p26.js` exporting the object.  

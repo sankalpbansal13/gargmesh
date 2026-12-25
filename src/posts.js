@@ -27,26 +27,32 @@ function hydratePost(row) {
     body: safeJson(row.body, []),
     faq: safeJson(row.faq, []),
     deleted: row.deleted ? 1 : 0,
+    publish_at: row.publish_at,
+    scheduled: Boolean(row.publish_at && row.publish_at > new Date().toISOString()),
     created_at: row.created_at
   };
 }
 
-function listPosts({ includeDeleted = false, q = '' } = {}) {
+function listPosts({ includeDeleted = false, includeScheduled = false, q = '' } = {}) {
   let sql = 'SELECT * FROM posts WHERE 1=1';
   const params = [];
   if (!includeDeleted) sql += ' AND deleted = 0';
   else sql += ' AND deleted = 1';
+  if (!includeDeleted && !includeScheduled) {
+    sql += ' AND (publish_at IS NULL OR publish_at <= ?)';
+    params.push(new Date().toISOString());
+  }
   if (q) {
     sql += ' AND (title LIKE ? OR excerpt LIKE ? OR slug LIKE ?)';
     const like = '%' + q + '%';
     params.push(like, like, like);
   }
-  sql += ' ORDER BY id DESC';
+  sql += ' ORDER BY publish_at DESC, id DESC';
   return db.prepare(sql).all(...params).map(hydratePost);
 }
 
 function findBySlug(slug) {
-  const row = db.prepare('SELECT * FROM posts WHERE slug = ? AND deleted = 0').get(slug);
+  const row = db.prepare('SELECT * FROM posts WHERE slug = ? AND deleted = 0 AND (publish_at IS NULL OR publish_at <= ?)').get(slug, new Date().toISOString());
   return hydratePost(row);
 }
 
