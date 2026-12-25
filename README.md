@@ -128,6 +128,7 @@ $env:GA_MEASUREMENT_ID="G-XXXXXXXXXX"
 | GET | `/areas/:city` | City landing page (noida, greater-noida, delhi, ghaziabad, faridabad, gurugram) — unique local content + LocalBusiness schema |
 | GET | `/sectors/:slug` | Hyper-local locality page across Delhi NCR (Noida sectors + Greater Noida / Delhi / Ghaziabad / Faridabad / Gurugram localities) |
 | GET | `/about` | About / E-E-A-T |
+| GET | `/projects` | Completed supply projects |
 | GET | `/contact` | Contact + map + form |
 | GET | `/blog` | Blog list (paginated, 9/page) |
 | GET | `/blog/:slug` | Blog post (Article + FAQPage + BreadcrumbList schema, TL;DR, comparison tables, FAQ accordion) |

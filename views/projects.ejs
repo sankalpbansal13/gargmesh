@@ -1,0 +1,104 @@
+﻿<%- include('partials/_head') %>
+<%- include('partials/_header') %>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Completed projects</h1>
+    <p>See how we’ve supplied mesh, perforated sheets and fencing for industrial, infrastructure and residential projects.</p>
+  </div>
+</section>
+
+<section class="section" aria-label="Project portfolio">
+  <div class="container project-list">
+    <article class="project-card" id="perforated-corrugated-sheets">
+      <figure class="project-figure">
+        <img src="/project-media/corrugated-application.webp" alt="Illustration of orange perforated corrugated panels used as exterior sun screens" width="1200" height="800">
+        <figcaption>AI illustration of a possible application</figcaption>
+      </figure>
+      <div class="project-copy">
+        <h2>Perforated corrugated sheets for acoustic control and sun shading</h2>
+        <p>A company needed perforated corrugated sheets for acoustic control and sun shading on a tight deadline. We supplied and delivered the sheets in <strong>under four days</strong>.</p>
+        <a href="/products/corrugated-perforated" class="btn btn-ghost">View corrugated sheets</a>
+      </div>
+    </article>
+
+    <article class="project-card" id="metro-fencing">
+      <figure class="project-figure">
+        <img src="/project-media/metro-fence-illustration-v2.webp" alt="Illustration of green 3D welded mesh fencing beside a Karkarduma Metro Station sign" width="1200" height="800" loading="lazy">
+        <figcaption>AI illustration of a possible application</figcaption>
+      </figure>
+      <div class="project-copy">
+        <h2>3D welded mesh fencing at Karkarduma Metro Station</h2>
+        <p>We supplied green 3D welded mesh fence panels to the firm that installed them at Karkarduma Metro Station.</p>
+      </div>
+    </article>
+
+    <article class="project-card" id="chain-link-orders">
+      <figure class="project-figure">
+        <img src="/project-media/chain-link-orders.webp" alt="Rolls of galvanized and green PVC coated diamond chain link mesh" width="1200" height="800" loading="lazy">
+        <figcaption>AI illustration of a possible application</figcaption>
+      </figure>
+      <div class="project-copy">
+        <h2>Chain link mesh supplied to multiple buyers</h2>
+        <p>We supplied a combined <strong>1,00,000 sq ft</strong> of chain link mesh across large and small orders. Buyers specified wire diameters from 2.5 to 4 mm and mesh openings from 1 to 4 inches. Orders included standard and PVC coated chain link, with Tata, Bansal and local makes supplied as requested.</p>
+        <a href="/products/chain-link-mesh" class="btn btn-ghost">View chain link mesh</a>
+      </div>
+    </article>
+
+    <article class="project-card" id="apartment-perimeter">
+      <figure class="project-figure">
+        <img src="/project-media/apartment-concertina.webp" alt="Illustration of concertina coil on a residential boundary wall" width="1200" height="800" loading="lazy">
+        <figcaption>AI illustration of a possible application</figcaption>
+      </figure>
+      <div class="project-copy">
+        <h2>Concertina coil for an apartment building</h2>
+        <p>We supplied concertina coil and helped coordinate its installation at an apartment building to strengthen the perimeter and deter unauthorized access.</p>
+        <a href="/products/barbed-wire" class="btn btn-ghost">View concertina coil options</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section alt" aria-labelledby="project-media-title">
+  <div class="container">
+    <h2 id="project-media-title">Project photos &amp; workshop video</h2>
+    <div class="project-media-grid">
+      <div>
+        <div class="project-photos">
+          <figure>
+            <a href="/project-media/corrugated-workshop.webp"><img src="/project-media/corrugated-workshop.webp" alt="Orange perforated corrugated sheet on the workshop floor" width="563" height="1000" loading="lazy"></a>
+            <figcaption>Workshop photo</figcaption>
+          </figure>
+          <figure>
+            <a href="/project-media/coil-label.webp"><img src="/project-media/coil-label.webp" alt="JSW coil identification label on blue sheet stock" width="675" height="1200" loading="lazy"></a>
+            <figcaption>Material label photo</figcaption>
+          </figure>
+          <figure>
+            <a href="/project-media/metro-fence-panels.webp"><img src="/project-media/metro-fence-panels.webp" alt="Stack of green 3D welded mesh fence panels" width="899" height="1200" loading="lazy"></a>
+            <figcaption>3D fence panels supplied</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="project-video">
+        <video controls playsinline preload="none" poster="/project-media/corrugated-production.webp"
+          width="406" height="720" aria-label="Workshop video of corrugated sheet production">
+          <source src="/project-media/corrugated-workshop.mp4" type="video/mp4">
+          <a href="/project-media/corrugated-workshop.mp4">Open the workshop video</a>
+        </video>
+        <figcaption>Corrugated sheets in production</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="container">
+    <h2>Get a quote for a similar project</h2>
+    <p>Tell us the material, dimensions and quantity you need.</p>
+    <a href="/contact" class="btn btn-amber">Request a quote</a>
+    <a href="https://wa.me/<%= site.whatsapp %>" class="btn btn-ghost" target="_blank" rel="noopener">WhatsApp us</a>
+  </div>
+</section>
+
+<%- include('partials/_stickybar') %>
+<%- include('partials/_footer') %>

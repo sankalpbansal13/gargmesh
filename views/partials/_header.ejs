@@ -23,6 +23,7 @@
           <% const pg = typeof page !== 'undefined' ? page : ''; %>
           <a href="/" class="<%= pg==='home'?'active':'' %>">Home</a>
           <a href="/products" class="<%= pg==='products'||pg==='product'?'active':'' %>">Products</a>
+          <a href="/projects" class="<%= pg==='projects'?'active':'' %>"<% if (pg === 'projects') { %> aria-current="page"<% } %>>Projects</a>
           <a href="/areas" class="<%= pg==='areas'||pg==='area'||pg==='sector'?'active':'' %>">Areas</a>
           <a href="/about" class="<%= pg==='about'?'active':'' %>">About</a>
           <a href="/contact" class="<%= pg==='contact'?'active':'' %>">Contact</a>
