@@ -17,7 +17,6 @@
   'acoustic-perforated': ['Acoustic perforated metal sheets', 'Compare 3 mm and 5 mm hole options for acoustic panels. Check the required open area, sheet thickness and backing for your assembly.'],
   'pop-plaster-jali': ['POP plaster mesh', 'Compare plaster jali for POP and ceiling work. Share the required width and coverage area when requesting a quote.'],
   'fiber-mesh': ['Fiberglass plaster mesh', 'Compare fiberglass mesh tape and wider rolls for plaster joints and surface reinforcement. Choose a width based on the area to cover.'],
-  'binding-wire': ['Steel binding wire', 'Compare MS and GI binding wire for tying applications. Specify wire gauge, total weight and coil preference when requesting a price.'],
   'construction-net': ['Construction debris safety net', 'Compare 50, 75 and 90 GSM construction net in 3 m × 50 m rolls. Share the scaffold area and preferred GSM for a quote.'],
   'chicken-mesh': ['Hexagonal chicken wire mesh', 'Choose chicken jali for poultry enclosures or screening. Confirm the hexagonal opening, wire gauge and roll width.'],
   'corrugated-perforated': ['Corrugated perforated sheets', 'Compare perforated corrugated panels for shading, cladding and acoustic assemblies. Specify profile, hole size and sheet length for pricing.']

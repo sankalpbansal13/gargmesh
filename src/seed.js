@@ -10,7 +10,7 @@ function tableHasColumn(table, column) {
 function retireLegacyCategories() {
   if (!tableHasColumn('categories', 'deleted')) return;
   const r = db.prepare(
-    `UPDATE categories SET deleted = 1 WHERE slug IN ('perforated-sheets', 'bird-monkey-spikes') AND deleted = 0`
+    `UPDATE categories SET deleted = 1 WHERE slug IN ('perforated-sheets', 'bird-monkey-spikes', 'binding-wire') AND deleted = 0`
   ).run();
   if (r.changes) {
     console.log(`Seed: soft-deleted ${r.changes} legacy categor${r.changes === 1 ? 'y' : 'ies'}.`);

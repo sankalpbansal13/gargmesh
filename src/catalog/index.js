@@ -11,14 +11,13 @@ const millJali = require('./mill-jali');
 const acoustic = require('./acoustic');
 const popJali = require('./pop-jali');
 const fiberMesh = require('./fiber-mesh');
-const bindingWire = require('./binding-wire');
 const constructionNet = require('./construction-net');
 const chickenMesh = require('./chicken-mesh');
 const corrugated = require('./corrugated');
 
 const EXTRA_MODULES = [
   ssWelded, expanded, chainLink, machhar, pvc, bird,
-  powderWelded, barbed, fineMesh, millJali, acoustic, popJali, fiberMesh, bindingWire,
+  powderWelded, barbed, fineMesh, millJali, acoustic, popJali, fiberMesh,
   constructionNet, chickenMesh, corrugated
 ];
 
@@ -45,7 +44,6 @@ function extraCategories() {
     acoustic.buildCategory(),
     popJali.buildCategory(),
     fiberMesh.buildCategory(),
-    bindingWire.buildCategory(),
     constructionNet.buildCategory(),
     chickenMesh.buildCategory(),
     corrugated.buildCategory()
@@ -85,7 +83,6 @@ const GROUP_BY_SLUG = {
   'acoustic-perforated': 'sheet',
   'pop-plaster-jali': 'sheet',
   'fiber-mesh': 'sheet',
-  'binding-wire': 'sheet',
   'construction-net': 'sheet',
   'chicken-mesh': 'sheet',
   'corrugated-perforated': 'sheet'
