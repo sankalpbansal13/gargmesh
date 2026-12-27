@@ -781,6 +781,68 @@
     btt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
+  // ---- Area category group filter (progressive enhancement + keyboard nav) ----
+  Array.prototype.forEach.call(document.querySelectorAll('[data-area-cat-filters]'), function (nav) {
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-filter-group]'));
+    var gridId = nav.getAttribute('data-target-grid');
+    var statusId = nav.getAttribute('data-status-id');
+    var grid = gridId ? document.getElementById(gridId) : null;
+    var status = statusId ? document.getElementById(statusId) : null;
+    if (!links.length || !grid) return;
+
+    function applyFilter(group, label, sourceLink) {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.wiz-card[data-group]'));
+      var total = parseInt(grid.getAttribute('data-total-count') || '', 10) || cards.length;
+      var shown = 0;
+      cards.forEach(function (card) {
+        var match = group === 'all' || card.getAttribute('data-group') === group;
+        card.hidden = !match;
+        if (match) {
+          card.classList.add('is-visible');
+          shown += 1;
+        }
+      });
+      links.forEach(function (link) {
+        var isSelected = link === sourceLink;
+        link.classList.toggle('is-on', isSelected);
+        if (isSelected) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      if (status) {
+        status.textContent = 'Showing ' + shown + ' of ' + total + ' product categories' +
+          (group !== 'all' && label ? ' in ' + label : '') + '.';
+      }
+      if (window.history && typeof window.history.replaceState === 'function') {
+        try {
+          var nextUrl = new URL(sourceLink.getAttribute('href'), window.location.origin);
+          window.history.replaceState(null, '', nextUrl.pathname + nextUrl.search + (nextUrl.hash || ''));
+        } catch (e) {}
+      }
+    }
+
+    links.forEach(function (link, idx) {
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (grid.getAttribute('data-all-rendered') !== 'true') return;
+        e.preventDefault();
+        var group = link.getAttribute('data-filter-group') || 'all';
+        var label = link.getAttribute('data-filter-label') || '';
+        applyFilter(group, label, link);
+      });
+      link.addEventListener('keydown', function (e) {
+        var nextIdx = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % links.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + links.length) % links.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = links.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          links[nextIdx].focus();
+        }
+      });
+    });
+  });
+
   // ---- Loading state on enquiry form submit ----
   document.querySelectorAll('form[action="/enquiry"]').forEach(function (f) {
     f.addEventListener('submit', function () {

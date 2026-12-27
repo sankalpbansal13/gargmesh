@@ -1,3 +1,7 @@
+<%
+  const catSlug = (category && category.slug) || '';
+  const isPerforatedSheet = ['perforated-sheets', 'perforated-ms-gi-ss-al', 'perforated-copper', 'perforated-brass'].includes(catSlug);
+%>
 <%- include('partials/_head') %>
 <%- include('partials/_header') %>
 
@@ -6,8 +10,8 @@
     <%- include('partials/_wizard', { wizardStep: 3, category: category, design: design }) %>
     <header class="wiz-head">
       <p class="wiz-kicker">Step 3 of 3</p>
-      <h1>Choose material</h1>
-      <p class="wiz-help"><%= design.name %> — pick the metal, then quote. Specs and buying notes are below.</p>
+      <h1>Choose option</h1>
+      <p class="wiz-help"><%= design.name %> — pick an option, then quote. Specs and buying notes are below.</p>
     </header>
 
     <div class="wiz-step3">
@@ -53,7 +57,7 @@
       </div>
 
       <div class="wiz-materials">
-        <p class="wiz-mat-label">Material types</p>
+        <p class="wiz-mat-label">Options</p>
         <div class="wiz-mat-list" role="list">
           <% materials.forEach(function(m){ %>
           <a role="listitem"
@@ -83,7 +87,7 @@
             <input type="hidden" name="product" value="<%= design.name %> — <%= selected.name %>">
             <label>Name <input type="text" name="name" required autocomplete="name"></label>
             <label>Phone <input type="tel" name="phone" required autocomplete="tel"></label>
-            <label>Message <textarea name="message" rows="3" placeholder="Thickness (mm), sheet size, blank edge, quantity, end use…"></textarea></label>
+            <label>Message <textarea name="message" rows="3" placeholder="<%= isPerforatedSheet ? 'Thickness (mm), sheet size, blank edge, quantity, end use…' : 'Size, quantity, end use…' %>"></textarea></label>
             <button type="submit" class="btn btn-amber btn-block" data-ga="enquiry_submit">Send enquiry</button>
             <% if (sent) { %><p class="form-success">Thanks — we’ll call you shortly.</p><% } %>
           </form>
@@ -132,10 +136,12 @@
         <% } %>
       </div>
 
+      <% if (isPerforatedSheet) { %>
       <div class="wiz-callout">
         <strong>Before you order</strong>
         <p>Confirm hole ≥ thickness, name grade + temper, give sheet size and blank edge (0–100 mm custom), and say the end use in one line. Incomplete RFQs become clarification chains.</p>
       </div>
+      <% } %>
     </section>
 
     <% if (guideSections && guideSections.length) { %>

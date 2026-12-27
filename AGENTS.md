@@ -225,6 +225,7 @@ Defined in `src/server-public.js`.
 | GET | `/areas/:city` | `area` — city landing from `city-data.js` + JSON-LD |
 | GET | `/sectors/:slug` | `sector` — locality from `sector-data.js` + JSON-LD |
 | GET | `/about` | `about` |
+| GET | `/projects` | `projects` ? completed supply projects |
 | GET | `/contact` | `contact` — ContactPage schema |
 | GET | `/blog` | `blog` — paginated (9/page) |
 | GET | `/blog/:slug` | `post` — `blog-render.renderBody` |

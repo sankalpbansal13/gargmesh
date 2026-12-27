@@ -579,9 +579,35 @@ app.get('/areas/:city', (req, res) => {
       return name ? findCity(name) : null;
     })();
   if (!cityData) return res.status(404).render('404', { title: 'Area Not Found' });
-  const categories = enrichCategories(db.prepare(
+  const isGurugram = cityData.slug === 'gurugram';
+  const allCategories = enrichCategories(db.prepare(
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY sort_order ASC, name ASC'
   ).all());
+  let categories = allCategories;
+  let categoryGroups = [];
+  let selectedGroup = 'all';
+  let selectedGroupLabel = '';
+  if (isGurugram) {
+    allCategories.forEach((c) => {
+      c.group = categoryGroup(c.slug);
+      c.group_label = GROUP_LABELS[c.group] || c.group;
+    });
+    const groupOrder = ['sheet', 'animal'];
+    categoryGroups = groupOrder
+      .map((key) => ({
+        key,
+        label: GROUP_LABELS[key] || key,
+        count: allCategories.filter((c) => c.group === key).length
+      }))
+      .filter((g) => g.count > 0);
+    const requestedGroup = String(req.query.group || '').trim().toLowerCase();
+    const matchedGroup = categoryGroups.find((g) => g.key === requestedGroup);
+    if (matchedGroup) {
+      selectedGroup = matchedGroup.key;
+      selectedGroupLabel = matchedGroup.label;
+      categories = allCategories.filter((c) => c.group === selectedGroup);
+    }
+  }
   const localities = localitiesByCity(cityData.slug);
   const city = cityData.slug === 'greater-noida' ? 'Greater Noida' : (cityData.slug.charAt(0).toUpperCase()+cityData.slug.slice(1));
   const breadcrumb = {
@@ -604,8 +630,11 @@ app.get('/areas/:city', (req, res) => {
   res.render('area', {
     title: `Wire Mesh & Perforated Sheet Supplier in ${city} | Garg Industrial Mesh`,
     meta_description: `Construction net (3 m × 50 m, 50/75/90 GSM), chicken mesh and POP jali in ${city}, plus wire mesh and perforated sheet. Garg Industrial Mesh, Sector 9 Noida. Call 9910238277.`,
-    city, cityData, categories, localities, extraLd, page: 'area',
-    sent: req.query.sent === '1'
+    city, cityData, categories, allCategoriesCount: allCategories.length,
+    categoryGroups, selectedGroup, selectedGroupLabel,
+    localities, extraLd, page: 'area',
+    sent: req.query.sent === '1',
+    pinError: req.query.pin_error === '1'
   });
 });
 
@@ -653,6 +682,14 @@ app.get('/about', (req, res) => {
   });
 });
 
+app.get('/projects', (req, res) => {
+  res.render('projects', {
+    title: 'Completed Projects | Garg Industrial Mesh',
+    meta_description: 'See completed supply projects for corrugated perforated sheets, 3D welded fencing, chain link mesh and concertina coil.',
+    page: 'projects'
+  });
+});
+
 app.get('/privacy', (req, res) => {
   res.render('privacy', {
     title: 'Privacy Policy | Garg Industrial Mesh',
@@ -679,13 +716,25 @@ app.get('/contact', (req, res) => {
   res.render('contact', { title: 'Contact Us — Garg Industrial Mesh, Noida', page: 'contact', extraLd: [contactLd], sent: req.query.sent === '1' });
 });
 
+function parseBlogPage(rawPage, totalPages) {
+  const maxPage = Math.max(1, totalPages || 1);
+  if (typeof rawPage !== 'string') return 1;
+  const trimmed = rawPage.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) return 1;
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) return 1;
+  return Math.min(parsed, maxPage);
+}
+
 app.get('/blog', (req, res) => {
   const perPage = 9;
-  const currentPage = Math.max(1, parseInt(req.query.page, 10) || 1);
   const all = listPosts({ includeDeleted: false, publishedOnly: true });
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const currentPage = parseBlogPage(req.query.page, totalPages);
+  const canonicalPath = currentPage > 1 ? `/blog?page=${currentPage}` : '/blog';
   const pagePosts = all.slice((currentPage - 1) * perPage, currentPage * perPage);
+  res.locals.path = canonicalPath;
   res.render('blog', {
     title: 'Blog — Mesh Guides & Tips | Garg Industrial Mesh',
     posts: pagePosts,
@@ -728,6 +777,19 @@ app.get('/blog/:slug', (req, res) => {
   });
 });
 
+function buildEnquiryPinErrorRedirect(redirectTo) {
+  const base = safeRedirectPath(redirectTo, '/contact?sent=1');
+  const hashIdx = base.indexOf('#');
+  const pathAndQuery = hashIdx >= 0 ? base.slice(0, hashIdx) : base;
+  const qIdx = pathAndQuery.indexOf('?');
+  const pathname = qIdx >= 0 ? pathAndQuery.slice(0, qIdx) : pathAndQuery;
+  const params = new URLSearchParams(qIdx >= 0 ? pathAndQuery.slice(qIdx + 1) : '');
+  params.delete('sent');
+  params.set('pin_error', '1');
+  const hash = pathname === '/areas/gurugram' ? '#area-quote-form' : (hashIdx >= 0 ? base.slice(hashIdx) : '');
+  return safeRedirectPath(`${pathname}?${params.toString()}${hash}`, '/contact?pin_error=1');
+}
+
 // Enquiry submission (public) — honeypot + CSRF + rate limit + safe redirect
 app.post('/enquiry', enquiryLimiter, (req, res) => {
   const redirectTo = safeRedirectPath(req.body && req.body.redirect, '/contact?sent=1');
@@ -747,12 +809,25 @@ app.post('/enquiry', enquiryLimiter, (req, res) => {
   const phone = String(req.body.phone || '').trim().slice(0, 40);
   const email = String(req.body.email || '').trim().slice(0, 120);
   const product = String(req.body.product || '').trim().slice(0, 200);
+  const rawPincode = req.body.pincode;
+  const pincode = typeof rawPincode === 'string'
+    ? rawPincode.trim()
+    : (rawPincode === undefined || rawPincode === null ? '' : String(rawPincode).trim());
   const message = String(req.body.message || '').trim().slice(0, 2000);
+  if (pincode && !/^[0-9]{6}$/.test(pincode)) {
+    return res.redirect(buildEnquiryPinErrorRedirect(redirectTo));
+  }
   if (!name || !phone) {
     return res.redirect(redirectTo);
   }
+  const pinLine = pincode ? `Delivery PIN: ${pincode}` : '';
+  const baseMax = pinLine ? (2000 - pinLine.length - (message ? 1 : 0)) : 2000;
+  const trimmedMessage = message.slice(0, baseMax);
+  const storedMessage = pinLine
+    ? (trimmedMessage ? `${trimmedMessage}\n${pinLine}` : pinLine)
+    : trimmedMessage;
   db.prepare('INSERT INTO enquiries (name, phone, email, product, message) VALUES (?,?,?,?,?)')
-    .run(name, phone, email, product, message);
+    .run(name, phone, email, product, storedMessage);
   res.redirect(redirectTo);
 });
 
@@ -770,7 +845,7 @@ app.get('/sitemap.xml', (req, res) => {
   const sectorSlugs = sectorList.map(s => s.slug);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-  const staticPages = ['', '/products', '/areas', '/about', '/contact', '/privacy', '/blog'];
+  const staticPages = ['', '/products', '/areas', '/about', '/projects', '/contact', '/privacy', '/blog'];
   staticPages.forEach(p => {
     xml += `  <url><loc>${esc(base + p)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
   });
