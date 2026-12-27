@@ -5,6 +5,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { imageSize } = require('image-size');
@@ -238,6 +239,73 @@ function attachCoverImages(products) {
   return attachDesignCovers(products);
 }
 
+// Lightweight zero-dependency gzip compression for text responses (HTML/CSS/JS/XML/JSON/SVG).
+const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|x-javascript|json|xml)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  if (req.method === 'HEAD' || req.headers.range) return next();
+  const accept = String(req.headers['accept-encoding'] || '');
+  if (!/\bgzip\b/i.test(accept)) return next();
+
+  const origWriteHead = res.writeHead;
+  const origWrite = res.write;
+  const origEnd = res.end;
+  let gzip = null;
+  let decided = false;
+
+  function shouldCompress() {
+    if (decided) return !!gzip;
+    decided = true;
+    const status = res.statusCode || 200;
+    if (status === 204 || status === 304 || status < 200) return false;
+    if (res.getHeader('Content-Encoding')) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    if (!COMPRESSIBLE_RE.test(ct)) return false;
+    const cl = Number(res.getHeader('Content-Length'));
+    if (Number.isFinite(cl) && cl > 0 && cl < 1024) return false;
+    res.removeHeader('Content-Length');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.append('Vary', 'Accept-Encoding');
+    gzip = zlib.createGzip({ level: 6 });
+    gzip.on('data', (chunk) => origWrite.call(res, chunk));
+    gzip.on('drain', () => res.emit('drain'));
+    gzip.on('end', () => origEnd.call(res));
+    gzip.on('error', () => {
+      if (!res.headersSent) origEnd.call(res);
+      else res.destroy();
+    });
+    res.on('close', () => {
+      if (gzip && !gzip.destroyed) gzip.destroy();
+    });
+    return true;
+  }
+
+  res.writeHead = function writeHeadWrapped(...args) {
+    // Allow explicit status/headers in writeHead to be inspected before deciding
+    if (typeof args[0] === 'number') res.statusCode = args[0];
+    const last = args[args.length - 1];
+    if (last && typeof last === 'object' && !Array.isArray(last)) {
+      for (const [k, v] of Object.entries(last)) res.setHeader(k, v);
+      args = [res.statusCode];
+    }
+    shouldCompress();
+    return origWriteHead.apply(res, args);
+  };
+  res.write = function writeWrapped(chunk, encoding, cb) {
+    if (!decided) shouldCompress();
+    if (gzip) return gzip.write(chunk, encoding, cb);
+    return origWrite.call(res, chunk, encoding, cb);
+  };
+  res.end = function endWrapped(chunk, encoding, cb) {
+    if (!decided) shouldCompress();
+    if (gzip) {
+      if (chunk !== undefined) return gzip.end(chunk, encoding, cb);
+      return gzip.end(cb);
+    }
+    return origEnd.call(res, chunk, encoding, cb);
+  };
+  next();
+});
+
 // Long-cache immutable static assets (CSS/JS). 1 year.
 const oneYear = { maxAge: '1y', immutable: true, fallthrough: true };
 app.use('/css', express.static(path.join(__dirname, '..', 'public', 'css'), oneYear));
@@ -251,7 +319,34 @@ app.use('/uploads', express.static(uploadDir, {
     res.setHeader('X-Content-Type-Options', 'nosniff');
   }
 }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
+const publicDir = path.join(__dirname, '..', 'public');
+const thumbsDir = path.join(publicDir, 'thumbs');
+const STATIC_ASSET_RE = /\.(?:jpg|jpeg|png|webp|avif|svg|ico|woff2)$/i;
+const IMMUTABLE_ASSET_RE = /(?:-(?:768|1280|q\d+)\.(?:webp|jpg)|[\\/]thumbs[\\/].+\.webp)$/i;
+app.use(express.static(publicDir, {
+  setHeaders(res, filePath) {
+    if (!STATIC_ASSET_RE.test(filePath)) return;
+    const hasVer = Boolean(res.req && res.req.query && res.req.query.v);
+    if (hasVer || IMMUTABLE_ASSET_RE.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
+    }
+  }
+}));
+
+// Map /uploads/<stem>.<ext> to /thumbs/<stem>.webp when pre-generated thumbnail exists.
+function attachCategoryThumbs(categories) {
+  return (categories || []).map((c) => {
+    if (!c || !c.image || !String(c.image).startsWith('/uploads/')) return c;
+    const stem = path.basename(c.image, path.extname(c.image));
+    const thumbFile = path.join(thumbsDir, stem + '.webp');
+    try {
+      if (fs.existsSync(thumbFile)) return { ...c, thumb: '/thumbs/' + stem + '.webp' };
+    } catch (e) { /* keep original image */ }
+    return c;
+  });
+}
 
 // Rate limiters
 const enquiryLimiter = rateLimit({
@@ -418,7 +513,7 @@ app.get('/', (req, res) => {
   // Featured = product types (categories), never individual designs
   // Prefer sort_order so all 3 perforated + key types appear; allow up to 12 featured cards
   const featured = categories.filter((c) => c.featured).sort((a, b) => a.sort_order - b.sort_order).slice(0, 12);
-  const featuredTypes = featured.length ? featured : categories.slice(0, 12);
+  const featuredTypes = attachCategoryThumbs(featured.length ? featured : categories.slice(0, 12));
   res.render('home', {
     title: 'Industrial Wire Mesh & Perforated Sheets Supplier in Noida | Garg Industrial Mesh',
     products: featuredTypes, featured: featuredTypes, categories, page: 'home',

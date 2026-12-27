@@ -32,12 +32,12 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
 <%- include('partials/_header') %>
 
 <section class="hero hero-reveal" id="heroBrand" aria-label="Garg Industrial Mesh"
-  data-hero-slides='[{"src":"/hero-mesh.jpg","label":"Perforated sheets","blurb":"Precision punched holes in SS, GI & MS — for filtration, cladding and machine guards."},{"src":"/hero-welded.jpg","label":"Welded mesh","blurb":"Rigid square welded panels for fencing, cages and construction reinforcement."},{"src":"/hero-expanded.jpg","label":"Expanded mesh","blurb":"Diamond-cut expanded metal — strong, open and cut to your sheet size."},{"src":"/hero-chain-link.jpg","label":"Chain link","blurb":"Interlocking diamond fence fabric for sites, compounds and boundary walls."},{"src":"/hero-wire-mesh.jpg","label":"Wire mesh","blurb":"Fine woven wire cloth for screens, sieves and industrial filtration."},{"src":"/hero-bird-mesh.jpg","label":"Bird / protection mesh","blurb":"Anti-bird mesh that keeps façades and ledges clear without heavy framing."},{"src":"/hero-construction-net.jpg","label":"Construction net","blurb":"Safety debris netting for scaffolding and active construction sites."}]'>
+  data-hero-slides='[{"src":"/hero-mesh-1280.webp","srcMobile":"/hero-mesh-768.webp","label":"Perforated sheets","blurb":"Precision punched holes in SS, GI & MS — for filtration, cladding and machine guards."},{"src":"/hero-welded-1280.webp","srcMobile":"/hero-welded-768.webp","label":"Welded mesh","blurb":"Rigid square welded panels for fencing, cages and construction reinforcement."},{"src":"/hero-expanded-1280.webp","srcMobile":"/hero-expanded-768.webp","label":"Expanded mesh","blurb":"Diamond-cut expanded metal — strong, open and cut to your sheet size."},{"src":"/hero-chain-link-1280.webp","srcMobile":"/hero-chain-link-768.webp","label":"Chain link","blurb":"Interlocking diamond fence fabric for sites, compounds and boundary walls."},{"src":"/hero-wire-mesh-1280.webp","srcMobile":"/hero-wire-mesh-768.webp","label":"Wire mesh","blurb":"Fine woven wire cloth for screens, sieves and industrial filtration."},{"src":"/hero-bird-mesh-1280.webp","srcMobile":"/hero-bird-mesh-768.webp","label":"Bird / protection mesh","blurb":"Anti-bird mesh that keeps façades and ledges clear without heavy framing."},{"src":"/hero-construction-net-1280.webp","srcMobile":"/hero-construction-net-768.webp","label":"Construction net","blurb":"Safety debris netting for scaffolding and active construction sites."}]'>
   <div class="hero-media" aria-hidden="true">
-    <img class="hero-layer hero-layer-outline" id="heroOutlineImg" src="/hero-mesh-outline.jpg" alt="" aria-hidden="true" width="1920" height="1080" decoding="async" fetchpriority="high">
-    <canvas class="hero-layer hero-layer-outline hero-layer-outline-canvas" id="heroMeshCanvas" width="1920" height="1080" hidden></canvas>
-    <img class="hero-layer hero-layer-photo is-active" id="heroPhotoA" src="/hero-mesh.jpg" alt="Wire mesh at Garg Industrial Mesh, Noida" width="1920" height="1080" decoding="async" fetchpriority="high">
-    <img class="hero-layer hero-layer-photo hero-layer-photo-next" id="heroPhotoB" src="/hero-welded.jpg" alt="Welded mesh at Garg Industrial Mesh, Noida" width="1920" height="1080" decoding="async">
+    <img class="hero-layer hero-layer-outline" id="heroOutlineImg" src="/hero-mesh-outline-768.webp" srcset="/hero-mesh-outline-768.webp 768w, /hero-mesh-outline-1280.webp 1280w" sizes="100vw" alt="" aria-hidden="true" width="1280" height="853" decoding="async" fetchpriority="high">
+    <canvas class="hero-layer hero-layer-outline hero-layer-outline-canvas" id="heroMeshCanvas" width="1280" height="853" hidden></canvas>
+    <img class="hero-layer hero-layer-photo is-active" id="heroPhotoA" src="/hero-mesh-768.webp" srcset="/hero-mesh-768.webp 768w, /hero-mesh-1280.webp 1280w" sizes="100vw" alt="Wire mesh at Garg Industrial Mesh, Noida" width="1280" height="853" decoding="async">
+    <img class="hero-layer hero-layer-photo hero-layer-photo-next" id="heroPhotoB" alt="" width="1280" height="853" decoding="async">
     <div class="hero-vignette" aria-hidden="true"></div>
   </div>
   <button type="button" class="hero-nav hero-nav-prev" id="heroPrev" aria-label="Previous sheet type">
@@ -79,7 +79,7 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
       <a href="/products/<%= c.slug %>" class="wiz-card reveal">
         <div class="wiz-card-media">
           <% if (c.image) { %>
-            <img src="<%= c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy">
+            <img src="<%= c.thumb || c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy" decoding="async">
           <% } else { %>
             <span class="wiz-card-fallback"><%= c.name %></span>
           <% } %>
@@ -145,7 +145,7 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
     </div>
     <% if (typeof localityGroups !== 'undefined' && localityGroups) { %>
       <% localityGroups.forEach(function(g){ %>
-      <h3 class="post-h2" style="margin:var(--sp-6) 0 var(--sp-4)"><a href="/areas/<%= g.citySlug %>" style="color:inherit;text-decoration:none"><%= g.city %></a></h3>
+      <h3 class="post-h2 locality-heading"><a href="/areas/<%= g.citySlug %>"><%= g.city %></a></h3>
       <div class="areas-grid reveal-stagger">
         <% g.localities.forEach(function(s){ %>
         <a href="/sectors/<%= s.slug %>" class="area-card">
