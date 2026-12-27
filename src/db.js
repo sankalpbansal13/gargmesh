@@ -72,6 +72,11 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at TEXT DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS blog_schedule (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  started_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT UNIQUE NOT NULL,
@@ -163,7 +168,14 @@ addColumnIfMissing('product_images', 'height', 'INTEGER');
 addColumnIfMissing('designs', 'admin_edited', 'INTEGER DEFAULT 0');
 addColumnIfMissing('designs', 'custom', 'INTEGER DEFAULT 0');
 addColumnIfMissing('posts', 'admin_edited', 'INTEGER DEFAULT 0');
-addColumnIfMissing('posts', 'publish_on', 'TEXT');
+addColumnIfMissing('posts', 'publish_at', 'TEXT');
+if (db.pragma('table_info(posts)').some(column => column.name === 'publish_on')) {
+  // Legacy dates represented midnight in Asia/Kolkata.
+  db.exec(`
+    UPDATE posts SET publish_at = strftime('%Y-%m-%dT%H:%M:%fZ', publish_on || 'T00:00:00+05:30')
+    WHERE publish_at IS NULL AND publish_on IS NOT NULL AND publish_on != ''
+  `);
+}
 addColumnIfMissing('enquiries', 'status', "TEXT DEFAULT 'new'");
 addColumnIfMissing('enquiries', 'note', 'TEXT');
 

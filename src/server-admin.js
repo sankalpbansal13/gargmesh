@@ -253,15 +253,14 @@ app.get('/admin/logout', (req, res) => {
 app.get('/admin/dashboard', requireAuth, (req, res) => {
   const productCount = db.prepare('SELECT COUNT(*) as c FROM designs WHERE deleted = 0').get().c;
   const enquiryCount = db.prepare("SELECT COUNT(*) as c FROM enquiries WHERE COALESCE(status, 'new') = 'new'").get().c;
-  const { todayKolkata } = require('./blog-schedule');
-  const today = todayKolkata();
-  const liveSql = "(publish_on IS NULL OR publish_on = '' OR publish_on <= ?)";
-  const postCount = db.prepare('SELECT COUNT(*) as c FROM posts WHERE deleted = 0 AND ' + liveSql).get(today).c;
-  const scheduledCount = db.prepare("SELECT COUNT(*) as c FROM posts WHERE deleted = 0 AND publish_on IS NOT NULL AND publish_on != '' AND publish_on > ?").get(today).c;
+  const now = new Date().toISOString();
+  const liveSql = '(publish_at IS NULL OR publish_at <= ?)';
+  const postCount = db.prepare('SELECT COUNT(*) as c FROM posts WHERE deleted = 0 AND ' + liveSql).get(now).c;
+  const scheduledCount = db.prepare('SELECT COUNT(*) as c FROM posts WHERE deleted = 0 AND publish_at > ?').get(now).c;
   const recentEnquiries = db.prepare('SELECT * FROM enquiries ORDER BY id DESC LIMIT 5').all();
   const recentPosts = db.prepare(
-    'SELECT id, title, slug, date FROM posts WHERE deleted = 0 AND ' + liveSql + ' ORDER BY id DESC LIMIT 5'
-  ).all(today);
+    'SELECT id, title, slug, date FROM posts WHERE deleted = 0 AND ' + liveSql + ' ORDER BY publish_at DESC, id DESC LIMIT 5'
+  ).all(now);
   res.render('admin/dashboard', {
     title: 'Dashboard | Admin',
     productCount, enquiryCount, postCount, scheduledCount, recentEnquiries, recentPosts,
@@ -501,9 +500,8 @@ app.get('/admin/posts', requireAuth, (req, res) => {
   const q = (req.query.q || '').trim();
   const showDeleted = req.query.deleted === '1';
   const { listPosts } = require('./posts');
-  const posts = listPosts({ includeDeleted: showDeleted, q });
-  const { todayKolkata } = require('./blog-schedule');
-  res.render('admin/posts', { title: 'Manage Blog | Admin', posts, q, showDeleted, today: todayKolkata(), layout: false });
+  const posts = listPosts({ includeDeleted: showDeleted, includeScheduled: true, q });
+  res.render('admin/posts', { title: 'Manage Blog | Admin', posts, q, showDeleted, layout: false });
 });
 
 app.get('/admin/posts/new', requireAuth, (req, res) => {

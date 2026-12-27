@@ -370,6 +370,10 @@ Supports only:
 
 HTML-escapes by default. **Not** full Markdown (no links syntax, no images in dialect).
 
+### Scheduled posts
+
+On a fresh database, the 35 guides in `src/blog/scheduled.js` are followed by 150 product posts from `src/blog/queue/`. The first release is 48 hours after the schedule is created, with subsequent releases every 48 hours.
+
 ### Adding a post
 
 1. Create `src/blog/pXX.js` exporting the object.  
@@ -378,7 +382,7 @@ HTML-escapes by default. **Not** full Markdown (no links syntax, no images in di
 
 ### Scheduled queue
 
-`src/blog/queue/` holds posts that are not public until `publish_on`. `src/blog-schedule.js` stamps the first post at `2026-10-22` and then one every two days, using the Asia/Kolkata date. Public list, post page and sitemap hide future posts. No cron and no external subscription. Admin still sees the queue, marked with the go-live date. `posts.publish_on` is added in `db.js` and filled by `seed-blog.js`.
+The seeder stores release timestamps in `posts.publish_at`. Upgrades preserve existing release times and convert legacy `publish_on` dates from midnight in Asia/Kolkata. New queued posts are added after the last assigned release. The blog index, direct URLs, and sitemap hide future posts. Admin Blog shows those posts and their India-time release dates.
 
 ---
 

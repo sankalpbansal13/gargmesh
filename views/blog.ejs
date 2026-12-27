@@ -12,7 +12,22 @@
 
 <section class="section">
   <div class="container">
+    <% if (guides.length) { %>
+    <div class="blog-list" aria-label="Buying guides">
+      <% guides.forEach(function(group){ %>
+      <section class="blog-card">
+        <h2><%= group.title %></h2>
+        <ul>
+          <% group.posts.forEach(function(guide){ %>
+            <li><a href="/blog/<%= guide.slug %>"><%= guide.title %></a></li>
+          <% }); %>
+        </ul>
+      </section>
+      <% }); %>
+    </div>
+    <% } %>
     <% if (posts && posts.length) { %>
+    <% if (guides.length) { %><h2>Latest articles</h2><% } %>
     <div class="blog-list reveal-stagger">
       <% posts.forEach(function(p){ %>
       <article class="blog-card">

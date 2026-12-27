@@ -1,34 +1,33 @@
 module.exports = {
-  slug: 'corrugated-perforated-sheet-4x8-4x10-4x12',
-  title: 'Corrugated Perforated Sheet: 4×8, 4×10, 4×12 and a 1 m Finish',
-  date: 'Oct 2026',
-  author: 'Garg Industrial Mesh Team',
-  excerpt: 'Usual corrugated perforated sheets are 4×8, 4×10 and 4×12 ft. The finished width is 1 metre. Length can be one of those three or a length you name.',
-  meta_description: 'Corrugated perforated sheet in Noida: usual 4×8, 4×10 and 4×12 ft, finished 1 m wide by the length you order. GI or MS. Call 9910238277.',
-  meta_keywords: 'corrugated perforated sheet, 4x8 corrugated sheet noida, 4x10 perforated sheet, 1 metre corrugated sheet, gi corrugated perforated',
-  tldr: [
-    'Usual sheets are 4×8 ft, 4×10 ft and 4×12 ft.',
-    'Finished size is 1 metre wide by that length, or by a length you specify.',
-    'Metals on this line are GI and mild steel.',
-    'Thickness and hole size are named on the quote, not guessed from the photo.'
+  "slug": "corrugated-perforated-sheet-4x8-4x10-4x12",
+  "title": "Corrugated Perforated Sheets: Finished Width, Holes and Quote Checklist",
+  "date": "Oct 2026",
+  "author": "Garg Industrial Mesh Team",
+  "excerpt": "Compare blank and finished sheet sizes and learn what to specify for a corrugated perforated sun screen or acoustic facing.",
+  "meta_description": "Compare blank and finished sheet sizes and learn what to specify for a corrugated perforated sun screen or acoustic facing.",
+  "meta_keywords": "corrugated perforated sheet, 4x8 corrugated sheet noida, 4x10 perforated sheet, 1 metre corrugated sheet, gi corrugated perforated",
+  "tldr": [
+    "The common 4 ft blank is formed to a nominal 1 m finished sheet width.",
+    "Ask your fitter to confirm effective cover width after overlaps.",
+    "Send material, thickness, round hole size, length, quantity and the application."
   ],
-  body: [
-    'A corrugated perforated sheet is a round-hole sheet formed into waves. It is not a flat perforated panel, and it is not a plain corrugated roof sheet with no holes. Garg Industrial Mesh at Sector 9, Noida, makes the usual sizes and cuts other lengths.',
-    '## Usual sizes and the finished width',
-    'The sheets we make most often are **4×8 ft**, **4×10 ft** and **4×12 ft**. After forming, the finished width is **1 metre**. The length is 8 ft, 10 ft or 12 ft on those three, or whatever length the job needs.',
-    '| Usual sheet | Finished size |',
-    '|---|---|',
-    '| 4×8 ft | 1 m × 8 ft |',
-    '| 4×10 ft | 1 m × 10 ft |',
-    '| 4×12 ft | 1 m × 12 ft |',
-    '| Custom | 1 m × your length |',
-    '## What to send with the enquiry',
-    'GI or mild steel, the length, thickness in millimetres, and the hole size. A photo of an old sheet helps if the hole is not written down. Shed cladding, boundary screens and site covers are the usual jobs. Flat architectural patterns, numbered 01 to 29, are a different range.',
-    'G-25, G Block, Sector 9, Noida. Call or WhatsApp 9910238277.'
+  "body": [
+    "Corrugated perforated sheet combines a formed profile with a field of holes. It can be specified as part of a sun shading or acoustic assembly. The sheet alone does not establish acoustic performance or the shade the assembly will provide.",
+    "## Blank size versus installed coverage",
+    "Common blanks are **4?8 ft, 4?10 ft and 4?12 ft**. The nominal formed width is **1 m** and length follows the order. Confirm the finished profile and effective cover width with your contractor before calculating sheet count.",
+    "## What to send for a quote",
+    "State GI or mild steel, thickness in millimetres, round hole diameter, finished length, quantity and any plain margins. Add a drawing or sample if the profile has to match an existing sheet.",
+    "## A recent supply job",
+    "Garg supplied corrugated perforated sheets for a company?s acoustic control and sun shading project. The urgent order was delivered in under four days. Ask us to confirm timing for your own specification."
   ],
-  faq: [
-    { q: 'Is the finished width 4 ft?', a: 'No. The usual blanks are talked about as 4×8, 4×10 and 4×12 ft. The finished width is 1 metre.' },
-    { q: 'Can the length be something other than 8, 10 or 12 ft?', a: 'Yes. Those three are the usual lengths. Any other length is made to order, still at 1 metre finished width.' },
-    { q: 'Which metals?', a: 'GI and mild steel. Thickness and hole size are confirmed on the quote.' }
+  "faq": [
+    {
+      "q": "Is 1 m the installed coverage width?",
+      "a": "It is the nominal finished sheet width. Installed cover depends on the profile and any overlap."
+    },
+    {
+      "q": "Can I order a custom length?",
+      "a": "Share the finished length and quantity so we can confirm availability and lead time."
+    }
   ]
 };

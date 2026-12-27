@@ -1,8 +1,6 @@
 // Blog post aggregator. Each post lives in its own file under src/blog/ for maintainability.
-// src/blog/queue is a dated sequence: one post becomes public every two days.
-const { stampQueue } = require('./blog-schedule');
-const queue = stampQueue(require('./blog/queue'));
-
+// Buying guides release first. Product posts in src/blog/queue follow them, one every two days.
+const scheduledPosts = require('./blog/scheduled').concat(require('./blog/queue'));
 const posts = [
   require('./blog/p01'),
   require('./blog/p02'),
@@ -69,11 +67,11 @@ const posts = [
   require('./blog/p63'),
   require('./blog/p64'),
   require('./blog/p65'),
-  ...queue
+  ...scheduledPosts
 ];
 
 function findBySlug(slug) {
   return posts.find(p => p.slug === slug);
 }
 
-module.exports = { posts, findBySlug };
+module.exports = { posts, scheduledPosts, findBySlug };

@@ -5,6 +5,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { imageSize } = require('image-size');
@@ -13,6 +14,7 @@ const db = require('./db');
 const { run: seedRun } = require('./seed');
 const { requireAuth } = require('./middleware/auth');
 const { listPosts, findBySlug: findBlogPost } = require('./posts');
+const { profiles, guideGroups } = require('./blog-buying-guides');
 const { findByName: findCity, cities: cityCatalog } = require('./city-data');
 const { sectors: sectorList, findBySlug: findSector, byCity: localitiesByCity, groupedByCity, relatedLocalities } = require('./sector-data');
 const { safeRedirectPath } = require('./safe-redirect');
@@ -237,6 +239,73 @@ function attachCoverImages(products) {
   return attachDesignCovers(products);
 }
 
+// Lightweight zero-dependency gzip compression for text responses (HTML/CSS/JS/XML/JSON/SVG).
+const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|x-javascript|json|xml)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  if (req.method === 'HEAD' || req.headers.range) return next();
+  const accept = String(req.headers['accept-encoding'] || '');
+  if (!/\bgzip\b/i.test(accept)) return next();
+
+  const origWriteHead = res.writeHead;
+  const origWrite = res.write;
+  const origEnd = res.end;
+  let gzip = null;
+  let decided = false;
+
+  function shouldCompress() {
+    if (decided) return !!gzip;
+    decided = true;
+    const status = res.statusCode || 200;
+    if (status === 204 || status === 304 || status < 200) return false;
+    if (res.getHeader('Content-Encoding')) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    if (!COMPRESSIBLE_RE.test(ct)) return false;
+    const cl = Number(res.getHeader('Content-Length'));
+    if (Number.isFinite(cl) && cl > 0 && cl < 1024) return false;
+    res.removeHeader('Content-Length');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.append('Vary', 'Accept-Encoding');
+    gzip = zlib.createGzip({ level: 6 });
+    gzip.on('data', (chunk) => origWrite.call(res, chunk));
+    gzip.on('drain', () => res.emit('drain'));
+    gzip.on('end', () => origEnd.call(res));
+    gzip.on('error', () => {
+      if (!res.headersSent) origEnd.call(res);
+      else res.destroy();
+    });
+    res.on('close', () => {
+      if (gzip && !gzip.destroyed) gzip.destroy();
+    });
+    return true;
+  }
+
+  res.writeHead = function writeHeadWrapped(...args) {
+    // Allow explicit status/headers in writeHead to be inspected before deciding
+    if (typeof args[0] === 'number') res.statusCode = args[0];
+    const last = args[args.length - 1];
+    if (last && typeof last === 'object' && !Array.isArray(last)) {
+      for (const [k, v] of Object.entries(last)) res.setHeader(k, v);
+      args = [res.statusCode];
+    }
+    shouldCompress();
+    return origWriteHead.apply(res, args);
+  };
+  res.write = function writeWrapped(chunk, encoding, cb) {
+    if (!decided) shouldCompress();
+    if (gzip) return gzip.write(chunk, encoding, cb);
+    return origWrite.call(res, chunk, encoding, cb);
+  };
+  res.end = function endWrapped(chunk, encoding, cb) {
+    if (!decided) shouldCompress();
+    if (gzip) {
+      if (chunk !== undefined) return gzip.end(chunk, encoding, cb);
+      return gzip.end(cb);
+    }
+    return origEnd.call(res, chunk, encoding, cb);
+  };
+  next();
+});
+
 // Long-cache immutable static assets (CSS/JS). 1 year.
 const oneYear = { maxAge: '1y', immutable: true, fallthrough: true };
 app.use('/css', express.static(path.join(__dirname, '..', 'public', 'css'), oneYear));
@@ -250,7 +319,34 @@ app.use('/uploads', express.static(uploadDir, {
     res.setHeader('X-Content-Type-Options', 'nosniff');
   }
 }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
+const publicDir = path.join(__dirname, '..', 'public');
+const thumbsDir = path.join(publicDir, 'thumbs');
+const STATIC_ASSET_RE = /\.(?:jpg|jpeg|png|webp|avif|svg|ico|woff2)$/i;
+const IMMUTABLE_ASSET_RE = /(?:-(?:768|1280|q\d+)\.(?:webp|jpg)|[\\/]thumbs[\\/].+\.webp)$/i;
+app.use(express.static(publicDir, {
+  setHeaders(res, filePath) {
+    if (!STATIC_ASSET_RE.test(filePath)) return;
+    const hasVer = Boolean(res.req && res.req.query && res.req.query.v);
+    if (hasVer || IMMUTABLE_ASSET_RE.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
+    }
+  }
+}));
+
+// Map /uploads/<stem>.<ext> to /thumbs/<stem>.webp when pre-generated thumbnail exists.
+function attachCategoryThumbs(categories) {
+  return (categories || []).map((c) => {
+    if (!c || !c.image || !String(c.image).startsWith('/uploads/')) return c;
+    const stem = path.basename(c.image, path.extname(c.image));
+    const thumbFile = path.join(thumbsDir, stem + '.webp');
+    try {
+      if (fs.existsSync(thumbFile)) return { ...c, thumb: '/thumbs/' + stem + '.webp' };
+    } catch (e) { /* keep original image */ }
+    return c;
+  });
+}
 
 // Rate limiters
 const enquiryLimiter = rateLimit({
@@ -417,7 +513,7 @@ app.get('/', (req, res) => {
   // Featured = product types (categories), never individual designs
   // Prefer sort_order so all 3 perforated + key types appear; allow up to 12 featured cards
   const featured = categories.filter((c) => c.featured).sort((a, b) => a.sort_order - b.sort_order).slice(0, 12);
-  const featuredTypes = featured.length ? featured : categories.slice(0, 12);
+  const featuredTypes = attachCategoryThumbs(featured.length ? featured : categories.slice(0, 12));
   res.render('home', {
     title: 'Industrial Wire Mesh & Perforated Sheets Supplier in Noida | Garg Industrial Mesh',
     products: featuredTypes, featured: featuredTypes, categories, page: 'home',
@@ -728,16 +824,21 @@ function parseBlogPage(rawPage, totalPages) {
 
 app.get('/blog', (req, res) => {
   const perPage = 9;
-  const all = listPosts({ includeDeleted: false, publishedOnly: true });
+  const all = listPosts({ includeDeleted: false });
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const currentPage = parseBlogPage(req.query.page, totalPages);
   const canonicalPath = currentPage > 1 ? `/blog?page=${currentPage}` : '/blog';
   const pagePosts = all.slice((currentPage - 1) * perPage, currentPage * perPage);
+  const guides = currentPage === 1 ? guideGroups.map(group => ({
+    title: group.title,
+    posts: group.slugs.map(slug => all.find(post => post.slug === slug)).filter(Boolean)
+  })).filter(group => group.posts.length) : [];
   res.locals.path = canonicalPath;
   res.render('blog', {
     title: 'Blog — Mesh Guides & Tips | Garg Industrial Mesh',
     posts: pagePosts,
+    guides,
     currentPage,
     totalPages,
     total,
@@ -746,9 +847,13 @@ app.get('/blog', (req, res) => {
 });
 
 app.get('/blog/:slug', (req, res) => {
-  const post = findBlogPost(req.params.slug, { publishedOnly: true });
+  const post = findBlogPost(req.params.slug);
   if (!post) return res.status(404).render('404', { title: 'Blog Post Not Found' });
-  const related = listPosts({ includeDeleted: false, publishedOnly: true }).filter(p => p.slug !== post.slug).slice(0, 3);
+  const profile = profiles[post.slug];
+  const all = listPosts({ includeDeleted: false });
+  const related = profile
+    ? profile.related.map(slug => all.find(candidate => candidate.slug === slug)).filter(Boolean)
+    : all.filter(candidate => candidate.slug !== post.slug).slice(0, 3);
   const { renderBody } = require('./blog-render');
   const bodyHtml = renderBody(post.body || []);
   const breadcrumb = {
@@ -768,11 +873,12 @@ app.get('/blog/:slug', (req, res) => {
   const faqLd = (post.faq && post.faq.length) ? {"@context":"https://schema.org","@type":"FAQPage","mainEntity":post.faq.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))} : null;
   const extraLd = faqLd ? [breadcrumb, articleLd, faqLd] : [breadcrumb, articleLd];
   res.locals.waText = `Hi Garg Industrial Mesh, I just read your article "${post.title}" and would like a quote.`;
+  if (profile) res.locals.waText += '\n\n' + profile.fields.map(field => field + ': ').join('\n');
   res.render('post', {
     title: post.title + ' | Garg Industrial Mesh Blog',
     meta_description: post.meta_description,
     meta_keywords: post.meta_keywords,
-    post, related, bodyHtml,
+    post, related, bodyHtml, profile,
     extraLd, page: 'post'
   });
 });
@@ -850,7 +956,7 @@ app.get('/sitemap.xml', (req, res) => {
     xml += `  <url><loc>${esc(base + p)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
   });
   try {
-    listPosts({ includeDeleted: false, publishedOnly: true }).forEach(p => {
+    listPosts({ includeDeleted: false }).forEach(p => {
       xml += `  <url><loc>${esc(base + '/blog/' + p.slug)}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>\n`;
     });
   } catch (e) {}
