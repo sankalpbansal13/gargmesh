@@ -688,17 +688,29 @@ app.get('/contact', (req, res) => {
   res.render('contact', { title: 'Contact Us — Garg Industrial Mesh, Noida', page: 'contact', extraLd: [contactLd], sent: req.query.sent === '1' });
 });
 
+function parseBlogPage(rawPage, totalPages) {
+  const maxPage = Math.max(1, totalPages || 1);
+  if (typeof rawPage !== 'string') return 1;
+  const trimmed = rawPage.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) return 1;
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) return 1;
+  return Math.min(parsed, maxPage);
+}
+
 app.get('/blog', (req, res) => {
   const perPage = 9;
-  const currentPage = Math.max(1, parseInt(req.query.page, 10) || 1);
   const all = listPosts({ includeDeleted: false });
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const currentPage = parseBlogPage(req.query.page, totalPages);
+  const canonicalPath = currentPage > 1 ? `/blog?page=${currentPage}` : '/blog';
   const pagePosts = all.slice((currentPage - 1) * perPage, currentPage * perPage);
   const guides = currentPage === 1 ? guideGroups.map(group => ({
     title: group.title,
     posts: group.slugs.map(slug => all.find(post => post.slug === slug)).filter(Boolean)
   })).filter(group => group.posts.length) : [];
+  res.locals.path = canonicalPath;
   res.render('blog', {
     title: 'Blog — Mesh Guides & Tips | Garg Industrial Mesh',
     posts: pagePosts,
