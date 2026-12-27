@@ -6,7 +6,8 @@
     <%- include('partials/_wizard', { wizardStep: 2, category: category }) %>
     <header class="wiz-head">
       <p class="wiz-kicker">Step 2 of 3</p>
-      <h1>Choose design</h1>
+      <h1><%= productTitle %></h1>
+      <p class="wiz-help"><%= buyingIntro %></p>
       <p class="wiz-help"><%= designs.length %> option<%= designs.length === 1 ? '' : 's' %> in <%= category.name %> — pick one, then choose material.</p>
     </header>
 

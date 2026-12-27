@@ -10,8 +10,8 @@
     <%- include('partials/_wizard', { wizardStep: 3, category: category, design: design }) %>
     <header class="wiz-head">
       <p class="wiz-kicker">Step 3 of 3</p>
-      <h1>Choose option</h1>
-      <p class="wiz-help"><%= design.name %> — pick an option, then quote. Specs and buying notes are below.</p>
+      <h1><%= design.name %></h1>
+      <p class="wiz-help"><%= designSummary %></p>
     </header>
 
     <div class="wiz-step3">

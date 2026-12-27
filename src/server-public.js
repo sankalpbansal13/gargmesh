@@ -1,3 +1,4 @@
+const buyingCopy = require('./catalog-buying-copy');
 const express = require('express');
 const session = require('express-session');
 const methodOverride = require('method-override');
@@ -593,9 +594,11 @@ app.get('/products/:categorySlug', (req, res) => {
   try { guideSections = category.guide_sections ? JSON.parse(category.guide_sections) : []; } catch (e) { guideSections = []; }
 
   res.locals.waText = `Hi Garg Industrial Mesh, I need ${category.name}. Please share patterns, materials & pricing.`;
+  const [productTitle, buyingIntro] = buyingCopy[category.slug] || [category.name, 'Compare available options and request a quote for your dimensions and quantity.'];
   res.render('category', {
-    title: category.meta_title || `Step 2: Choose design — ${category.name} | Garg Industrial Mesh`,
-    meta_description: category.meta_description || `Step 2: pick a ${category.name} option, then choose material.`,
+    productTitle, buyingIntro,
+    title: category.meta_title || `${productTitle} Supplier in Noida | Garg Industrial Mesh`,
+    meta_description: category.meta_description || buyingIntro,
     meta_keywords: category.meta_keywords,
     category, designs, shape, guideSections, page: 'products'
   });
@@ -647,9 +650,12 @@ app.get('/products/:categorySlug/:designSlug', (req, res) => {
   }
 
   res.locals.waText = `Hi Garg Industrial Mesh, I'm interested in ${label}. Please share price & availability.`;
+  const productTitle = buyingCopy[category.slug]?.[0] || category.name;
+  const designSummary = [design.short_desc, materials.length ? 'Options: ' + materials.map(material => material.name).join(', ') : ''].filter(Boolean).join('. ');
   res.render('design', {
-    title: design.meta_title || `Step 3: Choose material — ${design.name} | Garg Industrial Mesh`,
-    meta_description: design.meta_description || `Step 3: choose material for ${design.name}.`,
+    designSummary,
+    title: design.meta_title || `${design.name} | ${productTitle} in Noida`,
+    meta_description: design.meta_description || [design.name, designSummary].filter(Boolean).join(". "),
     meta_keywords: design.meta_keywords,
     category, design, materials, selected, images: displayImages,
     tech, materialInfo, guideSections, faqs,
