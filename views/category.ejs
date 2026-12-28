@@ -1,5 +1,6 @@
 <%- include('partials/_head') %>
 <%- include('partials/_header') %>
+<%- include('partials/_catalog_breadcrumbs') %>
 
 <section class="wiz-page">
   <div class="container">
@@ -30,19 +31,31 @@
     <div class="wiz-grid wiz-grid-designs">
       <% designs.forEach(function(d){ %>
       <a href="/products/<%= category.slug %>/<%= d.slug %>" class="wiz-card wiz-card-sm">
-        <div class="wiz-card-media<%= (d.images && d.images.length > 1) ? ' wiz-card-media-slider' : '' %>"<% if (d.images && d.images.length > 1) { %> data-card-slider<% } %>>
-          <% if (d.images && d.images.length) { %>
+        <% const pvcCard = category.slug === 'pvc-plastic-jali'; %>
+        <% const fullPhotoCard = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali'].includes(category.slug); %>
+        <% const hasGallery = !pvcCard && !fullPhotoCard && category.slug !== 'laser-cut-panels' && d.images && d.images.length > 1; %>
+        <% if (!pvcCard || d.image) { %>
+        <div class="wiz-card-media<%= fullPhotoCard ? ' product-photo-frame' : '' %><%= hasGallery ? ' wiz-card-media-slider' : '' %>"<% if (hasGallery) { %> data-card-slider<% } %>>
+          <% if (hasGallery) { %>
             <% d.images.forEach(function(src, i){ %>
             <img src="<%= src %>" alt="<%= i===0 ? d.name : '' %>" width="400" height="300" loading="lazy"<%= i===0 ? '' : ' aria-hidden="true"' %>>
             <% }); %>
           <% } else if (d.image) { %>
-            <img src="<%= d.image %>" alt="<%= d.name %>" width="400" height="300" loading="lazy">
+            <img src="<%= d.image %>" alt="<%= d.name %><%= d.formedPreview ? ' formed panel sample' : '' %>" width="400" height="300" loading="lazy"<% if (d.formedPreview) { %> style="object-view-box:inset(<%= d.formedPreview.crop %>);object-fit:contain"<% } %>>
           <% } else { %>
             <span class="wiz-card-fallback"><%= d.name %></span>
           <% } %>
         </div>
+        <% } %>
         <div class="wiz-card-body">
           <h2><%= d.name %></h2>
+          <% if (d.patternPreview) { %><p>CAD pattern preview</p><% } %>
+          <% if (d.image === '/uploads/pop-jali-mesh-roll.png') { %><p>Roll shown for reference</p><% } %>
+          <% if (d.image === '/uploads/monkey-spikes-studio-illustration.png') { %><p>Studio illustration based on actual product. See actual product photos.</p><% } %>
+          <% if (pvcCard && /-reference\.png$/.test(d.image || '')) { %><p><%= ['pvc-mini-hex', 'pvc-rp'].includes(d.slug) ? 'Shared PVC mesh reference' : 'Reference photo' %></p><% } %>
+          <% if (d.image === '/uploads/studio-welded-rect.png') { %><p>Rectangular opening illustration</p><% } %>
+          <% if (category.slug === 'chain-link-mesh') { %><p>Metal mesh illustration; opening size is indicative</p><% } %>
+          <% if (category.slug === 'construction-net' && d.image === '/uploads/construction-net-roll-reference.png') { %><p>Roll reference photo; confirm GSM</p><% } %>
           <p><%= d.short_desc %></p>
           <% if (d.materials && d.materials.length) { %>
           <div class="wiz-mat-block">
@@ -60,6 +73,96 @@
     </div>
 
     <p class="wiz-back"><a href="/products">← Change product type</a></p>
+    <% if (buyingGuide) { %>
+    <section class="wiz-detail">
+      <h2 class="wiz-detail-title">What to check before ordering</h2>
+      <p><%= buyingGuide.ordering %></p>
+      <p class="wiz-help">Quote checklist · <%= buyingGuide.specs %>, quantity and delivery location.</p>
+      <% if (relatedCategories.length) { %>
+      <nav class="filter-chips" aria-label="Related product categories">
+        <% relatedCategories.forEach(function(related) { %>
+        <a class="area-link" href="<%= related.href %>"><%= related.name %></a>
+        <% }); %>
+      </nav>
+      <% } %>
+    </section>
+    <% } %>
+    <% if (category.slug === 'laser-cut-panels' && designs.some(function(d) { return d.formedPreview; })) { %>
+    <section class="wiz-detail" id="formed-panel-samples">
+      <h2>Formed panel sample board</h2>
+      <img src="/images/garg-formed-panel-samples-display.webp" alt="Six formed GARG panel samples on a display board" width="1536" height="1152" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto">
+    </section>
+    <% } %>
+    <% if (category.slug === 'chain-link-mesh') { %><%- include('partials/_chain_openings') %><% } %>
+    <% if (category.slug === 'expanded-mesh') { %>
+    <section class="wiz-detail expanded-diagram-sec" aria-labelledby="expanded-diagram-title">
+      <h2 class="wiz-detail-title" id="expanded-diagram-title">How to read expanded mesh dimensions</h2>
+      <p class="wiz-help">Always quote <strong>SWD × LWD × Thickness × Strand width</strong> (mm). By convention, SWD is shorter than LWD.</p>
+      <div class="expanded-diagram-wrap">
+        <svg viewBox="0 0 640 220" role="img" aria-label="Diagram showing expanded metal diamond SWD (short way), LWD (long way), strand width, and side-view sheet thickness" class="expanded-diagram-svg">
+          <defs>
+            <marker id="emArr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+          <!-- Diamond mesh front view -->
+          <g fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="8" stroke-linejoin="miter">
+            <polygon points="90,110 210,55 330,110 210,165"></polygon>
+            <polyline points="30,138 90,110 30,82"></polyline>
+            <polyline points="390,82 330,110 390,138"></polyline>
+          </g>
+          <!-- LWD horizontal arrow (center to center across long diagonal) -->
+          <line x1="92" y1="30" x2="328" y2="30" stroke="var(--amber, #d97706)" stroke-width="2" marker-start="url(#emArr)" marker-end="url(#emArr)" style="color:var(--amber, #d97706)"></line>
+          <line x1="90" y1="24" x2="90" y2="102" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"></line>
+          <line x1="330" y1="24" x2="330" y2="102" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"></line>
+          <text x="210" y="21" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">LWD (Long Way of Diamond)</text>
+          <!-- SWD vertical arrow (center to center across short diagonal) -->
+          <line x1="418" y1="57" x2="418" y2="163" stroke="var(--amber, #d97706)" stroke-width="2" marker-start="url(#emArr)" marker-end="url(#emArr)" style="color:var(--amber, #d97706)"></line>
+          <line x1="218" y1="55" x2="426" y2="55" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"></line>
+          <line x1="218" y1="165" x2="426" y2="165" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"></line>
+          <text x="430" y="106" fill="currentColor" font-size="13" font-weight="700">SWD</text>
+          <text x="430" y="123" fill="currentColor" font-size="11" opacity="0.78">(Short Way)</text>
+          <!-- Strand width callout -->
+          <line x1="270" y1="142" x2="294" y2="184" stroke="currentColor" stroke-width="1.4" opacity="0.7"></line>
+          <text x="298" y="191" fill="currentColor" font-size="12" font-weight="600">Strand width</text>
+          <!-- Side view showing sheet thickness -->
+          <g transform="translate(530,62)">
+            <text x="42" y="-12" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Side view</text>
+            <path d="M12,18 L48,18 L36,92 L0,92 Z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="2"></path>
+            <line x1="56" y1="18" x2="82" y2="18" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="3 3"></line>
+            <line x1="44" y1="92" x2="82" y2="92" stroke="var(--amber, #d97706)" stroke-width="1.2" stroke-dasharray="3 3"></line>
+            <line x1="74" y1="22" x2="74" y2="88" stroke="var(--amber, #d97706)" stroke-width="2" marker-start="url(#emArr)" marker-end="url(#emArr)" style="color:var(--amber, #d97706)"></line>
+            <text x="42" y="114" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">Thickness</text>
+          </g>
+        </svg>
+      </div>
+      <p class="wiz-help" style="margin-top:0.5rem"><strong>A-side vs. B-side:</strong> Expanding produces two faces with slightly different appearance; for architectural cladding and facades, confirm which face should face outward before cutting and framing.</p>
+    </section>
+    <% } %>
+    <% if (category.slug === 'pvc-plastic-jali') { %>
+    <section class="wiz-detail">
+      <h2>PVC plastic mesh examples</h2>
+      <p class="wiz-help">Reference photos. Confirm the pattern, colour and roll dimensions for your chosen listing.</p>
+      <div class="wiz-grid">
+        <figure>
+          <img src="/images/pvc-plastic-mesh-closeup-reference.png" alt="Close-up of green plastic diamond mesh" width="480" height="480" loading="lazy" style="max-width:100%;height:auto">
+          <figcaption>Plastic mesh close-up</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/pvc-plastic-mesh-rolls-reference.png" alt="Green plastic mesh rolls" width="480" height="480" loading="lazy" style="max-width:100%;height:auto">
+          <figcaption>Plastic mesh rolls</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/pvc-plastic-mesh-fine-reference.png" alt="Close-up of fine, light-coloured plastic mesh" width="500" height="500" loading="lazy" style="max-width:100%;height:auto">
+          <figcaption>Fine plastic mesh</figcaption>
+        </figure>
+      </div>
+    </section>
+    <% } %>
+    <% const localEntry = Object.entries(localProducts).find(function(entry) { return entry[1].category === category.slug; }); %>
+    <% if (localEntry) { %>
+    <section class="wiz-detail"><h2>Delivery by city</h2><p>Explore ordering and delivery information for <a href="/areas/delhi/<%= localEntry[0] %>">Delhi</a> and <a href="/areas/gurugram/<%= localEntry[0] %>">Gurugram</a>.</p></section>
+    <% } %>
 
     <% if (typeof guideSections !== 'undefined' && guideSections && guideSections.length) {
       const tableFirst = guideSections.filter(function(s){ return s.tables && s.tables.length; });

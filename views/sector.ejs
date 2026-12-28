@@ -67,7 +67,7 @@
     <h3 class="post-h2" style="margin-top:var(--sp-5)">Delivery to <%= sector.locality || sector.sector %></h3>
     <p><%= sector.delivery %></p>
     <% } else { %>
-    <p style="margin-top:var(--sp-4)">Same-day dispatch to <%= sector.locality || sector.sector %> for in-stock items. Call <a href="tel:<%= site.phone %>"><%= site.phone %></a> or WhatsApp us for price &amp; availability.</p>
+    <p style="margin-top:var(--sp-4)">Share your site PIN code, order dimensions and quantity to confirm availability, freight and dispatch for <%= sector.locality || sector.sector %>. Call <a href="tel:<%= site.phone %>"><%= site.phone %></a> or WhatsApp us.</p>
     <% } %>
     <p style="margin-top:var(--sp-4)">Call <a href="tel:<%= site.phone %>"><%= site.phone %></a> or WhatsApp us for price &amp; availability. Browse the <a href="/areas/<%= sector.citySlug %>"><%= sector.city %> city page</a> or <a href="/products">full product range</a>.</p>
   </div>
@@ -116,7 +116,7 @@
     <div class="final-text reveal">
       <span class="eyebrow">Get started</span>
       <h2>Need mesh in <%= sector.locality || sector.sector %>?</h2>
-      <p>Get a free quote with price &amp; availability within minutes.</p>
+      <p>For bulk or project supply, share your specifications and quantities to confirm availability, freight and pricing.</p>
       <div class="final-contact">
         <a href="tel:<%= site.phone %>" class="btn btn-amber" data-ga="call"><%- include('partials/_icon', {name:'phone', size:18}) %> Call <%= site.phone %></a>
         <a href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent('Hi Garg Industrial Mesh, I need wire mesh in '+(sector.locality||sector.sector)+', '+sector.city+'. Please share price & availability.') %>" class="btn btn-ghost" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:16}) %> WhatsApp</a>

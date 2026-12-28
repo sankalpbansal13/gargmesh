@@ -1,9 +1,12 @@
 <%
   const catSlug = (category && category.slug) || '';
-  const isPerforatedSheet = ['perforated-sheets', 'perforated-ms-gi-ss-al', 'perforated-copper', 'perforated-brass'].includes(catSlug);
+  const fullPhotoGallery = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali'].includes(catSlug);
+  const polycarbonateBirdSpikes = catSlug === 'bird-spikes' && design.slug === 'polycarbonate-bird-spikes';
+  const isPerforatedSheet = catSlug.startsWith('perforated-');
 %>
 <%- include('partials/_head') %>
 <%- include('partials/_header') %>
+<%- include('partials/_catalog_breadcrumbs') %>
 
 <section class="wiz-page">
   <div class="container">
@@ -12,16 +15,22 @@
       <p class="wiz-kicker">Step 3 of 3</p>
       <h1><%= design.name %></h1>
       <p class="wiz-help"><%= designSummary %></p>
+      <% if (selected) { %><a href="#product-quote" class="area-link wiz-jump-quote">Jump to quote &amp; WhatsApp ↓</a><% } %>
     </header>
 
     <div class="wiz-step3">
       <div class="wiz-preview">
-        <% if (images && images.length) { %>
-          <div class="slider" data-slider>
+        <% if (chainColour === 'green') { %>
+          <img src="/images/chain-link-pvc-green-reference.png" alt="Green PVC-coated wire chain-link rolls, reference image" width="640" height="640" style="max-width:100%;height:auto;border-radius:12px">
+          <p class="wiz-help">Green PVC-coated chain link, reference photo. Confirm opening and dimensions for your order.</p>
+        <% } else if (images && images.length) { %>
+          <div class="slider<%= fullPhotoGallery || catSlug === 'laser-cut-panels' ? ' product-photo-frame' : '' %>" data-slider<% if (fullPhotoGallery || ['pvc-plastic-jali', 'laser-cut-panels'].includes(catSlug)) { %> data-slider-manual<% } %>>
             <div class="slider-track">
               <% images.forEach(function(img, i){ %>
               <div class="slider-slide">
                 <img src="/uploads/<%= img.filename %>" alt="<%= img.alt_text || (design.name + (selected ? ' in ' + selected.name : '')) %>" width="640" height="640" loading="<%= i===0?'eager':'lazy' %>">
+                <% if (img.filename === 'construction-net-roll-reference.png') { %><p class="wiz-help">Construction net roll reference. Confirm GSM and roll size for your order.</p><% } %>
+                <% if (img.filename === 'construction-net-application-reference.png') { %><p class="wiz-help">Construction netting application reference.</p><% } %>
               </div>
               <% }); %>
             </div>
@@ -35,9 +44,39 @@
             </div>
             <% } %>
           </div>
+          <% if (polycarbonateBirdSpikes && images.length > 1) { %>
+          <div class="pd-thumbs bird-spike-thumbs" id="pdThumbs" role="group" aria-label="Product photo views">
+            <% const photoLabels = {
+              'polycarbonate-bird-spikes-detail.webp': 'Top view',
+              'polycarbonate-bird-spikes-overhead.webp': 'Overhead view',
+              'polycarbonate-bird-spikes-measurement.png': 'Size reference'
+            }; %>
+            <% images.forEach(function(img, i) {
+              const viewLabel = photoLabels[img.filename] || (i === 0 ? 'Cover photo' : 'Photo ' + (i + 1));
+            %>
+            <button type="button" class="pd-thumb<%= i === 0 ? ' active' : '' %>" aria-pressed="<%= i === 0 %>">
+              <img src="/uploads/<%= img.filename %>" alt="" width="88" height="64">
+              <span><%= viewLabel %></span>
+            </button>
+            <% }); %>
+          </div>
+          <% } %>
+        <% } else if (formedPreview) { %>
+          <img src="<%= formedPreview.src %>" alt="<%= design.name %> formed panel sample" width="640" height="640" style="object-view-box:inset(<%= formedPreview.crop %>);object-fit:contain">
+          <p class="wiz-help">GARG sample photo. <a href="/products/laser-cut-panels#formed-panel-samples">See the full sample board</a>.</p>
+        <% } else if (patternPreview) { %>
+          <img src="<%= patternPreview %>" alt="<%= design.name %> pattern illustration" width="640" height="640">
         <% } else { %>
           <div class="wiz-card-fallback"><%= design.name %></div>
         <% } %>
+        <% if (patternPreview) { %><p class="wiz-help">CAD pattern preview. Confirm the final pattern, dimensions and finish with GARG.</p><% } %>
+        <% if (catSlug === 'construction-net' && images && images.some(function(img) { return img.filename === 'construction-net-roll-reference.png'; })) { %><p class="wiz-help">Roll and building application reference images. Confirm GSM and roll dimensions when ordering.</p><% } %>
+        <% if (catSlug === 'pvc-plastic-jali' && images && images.some(function(img) { return /^pvc-plastic-mesh-.*-reference\.png$/.test(img.filename); })) { %><p class="wiz-help">Reference photo. Confirm the exact mesh pattern, colour and roll dimensions when ordering.</p><% } %>
+        <% if (images && images.some(function(img) { return img.filename === 'monkey-spikes-studio-illustration.png'; })) { %><p class="wiz-help">Studio illustration based on actual product. See actual product photos in the next two slides.</p><% } %>
+        <% if (polycarbonateBirdSpikes) { %><p class="wiz-help">The same reference photos are shown for both duty options.</p><% } %>
+        <% if (catSlug === 'pop-plaster-jali' && images && images.some(function(img) { return img.filename === 'pop-jali-mesh-roll.png'; })) { %><p class="wiz-help">Roll photos are shared across sizes. See the selected listing for the opening and material.</p><% } %>
+        <% if (catSlug === 'chain-link-mesh' && chainColour !== 'green' && images && images.length) { %><p class="wiz-help">Metal chain-link illustration. Opening size and colour are indicative.</p><% } %>
+        <% if (images && images.some(function(img) { return img.filename === 'studio-welded-rect.png'; })) { %><p class="wiz-help">Illustration of horizontal rectangular openings. Colour and proportions are indicative.</p><% } %>
         <dl class="wiz-specs">
           <div><dt>Type</dt><dd><%= category.name %></dd></div>
           <div><dt>Design</dt><dd><%= design.name %></dd></div>
@@ -72,22 +111,24 @@
         </div>
 
         <% if (selected) { %>
-        <div class="wiz-quote glass">
+        <div class="wiz-quote glass" id="product-quote">
           <p class="wiz-quote-sum"><strong><%= design.name %></strong> · <%= selected.name %></p>
+          <% if (chainColour) { %><p>Choose a PVC-coated colour</p><div class="filter-chips" aria-label="PVC-coated chain link colour"><% ['green', 'blue', 'grey'].forEach(function(colour) { %><a class="area-link<%= chainColour === colour ? ' is-on' : '' %>" href="/products/<%= category.slug %>/<%= design.slug %>?material=pvc-coated&amp;color=<%= colour %>"<% if (chainColour === colour) { %> aria-current="true"<% } %>><span aria-hidden="true" style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #777;background:<%= colour %>"></span> <%= colour.charAt(0).toUpperCase() + colour.slice(1) %></a><% }); %></div><p class="wiz-help">Confirm colour, opening and dimensions when ordering.</p><% } %>
+          <% if (catSlug === 'bird-spikes' && design.slug === 'polycarbonate-bird-spikes') { %><p>Choose a duty</p><div class="filter-chips" aria-label="Bird spike duty"><% ['medium', 'heavy'].forEach(function(duty) { %><a class="area-link<%= birdDuty === duty ? ' is-on' : '' %>" href="/products/<%= category.slug %>/<%= design.slug %>?material=<%= selected.slug %>&amp;duty=<%= duty %>"<% if (birdDuty === duty) { %> aria-current="true"<% } %>><%= duty === 'medium' ? 'Medium Duty' : 'Heavy Duty' %></a><% }); %></div><p class="wiz-help">Confirm the dimensions and quantity for your selected option.</p><% } %>
           <% if (materialInfo && materialInfo.short_desc) { %><p class="wiz-help"><%= materialInfo.short_desc %></p><% } %>
           <div class="wiz-quote-actions">
-            <a href="<%= waLink(design.name + ' — ' + selected.name) %>" class="btn btn-wa" target="_blank" rel="noopener" data-ga="whatsapp">
+            <a href="<%= waLink(quoteLabel) %>" class="btn btn-wa" target="_blank" rel="noopener" data-ga="whatsapp" data-wa-sync data-wa-base="Hi Garg Industrial Mesh, I'm interested in <%= quoteLabel %>.">
               <%- include('partials/_icon', {name:'whatsapp', size:16}) %> WhatsApp quote
             </a>
             <a href="tel:<%= site.phone %>" class="btn btn-ghost" data-ga="call">Call <%= site.phone %></a>
           </div>
           <form class="enq-form" method="POST" action="/enquiry" style="margin-top:1rem">
             <%- include('partials/_enquiry_guard') %>
-            <input type="hidden" name="redirect" value="/products/<%= category.slug %>/<%= design.slug %>?material=<%= selected.slug %>&sent=1">
-            <input type="hidden" name="product" value="<%= design.name %> — <%= selected.name %>">
+            <input type="hidden" name="redirect" value="<%= quoteRedirect %>">
+            <input type="hidden" name="product" value="<%= quoteLabel %>">
             <label>Name <input type="text" name="name" required autocomplete="name"></label>
             <label>Phone <input type="tel" name="phone" required autocomplete="tel"></label>
-            <label>Message <textarea name="message" rows="3" placeholder="<%= isPerforatedSheet ? 'Thickness (mm), sheet size, blank edge, quantity, end use…' : 'Size, quantity, end use…' %>"></textarea></label>
+            <%- include('partials/_catalog_rfq_fields') %>
             <button type="submit" class="btn btn-amber btn-block" data-ga="enquiry_submit">Send enquiry</button>
             <% if (sent) { %><p class="form-success">Thanks — we’ll call you shortly.</p><% } %>
           </form>
@@ -96,6 +137,7 @@
       </div>
     </div>
 
+    <% if (catSlug === 'chain-link-mesh') { %><%- include('partials/_chain_openings') %><% } %>
     <section class="wiz-detail">
       <h2 class="wiz-detail-title">Understanding <%= design.name %></h2>
       <p class="wiz-help"><%= tech.plain %></p>
@@ -139,10 +181,18 @@
       <% if (isPerforatedSheet) { %>
       <div class="wiz-callout">
         <strong>Before you order</strong>
-        <p>Confirm hole ≥ thickness, name grade + temper, give sheet size and blank edge (0–100 mm custom), and say the end use in one line. Incomplete RFQs become clarification chains.</p>
+        <p>Confirm hole ≥ thickness, name grade + temper, give sheet size and blank edge margins, and say the end use in one line. Incomplete RFQs become clarification chains.</p>
       </div>
       <% } %>
     </section>
+
+    <%- include('partials/_catalog_comparison') %>
+    <% if (concertinaProject) { %>
+    <section class="wiz-detail">
+      <h2 class="wiz-detail-title">Concertina supply example</h2>
+      <p><a href="/projects#apartment-perimeter">View GARG’s concertina coil supply for an apartment building</a>.</p>
+    </section>
+    <% } %>
 
     <% if (guideSections && guideSections.length) { %>
     <section class="wiz-detail">

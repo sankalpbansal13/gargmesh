@@ -104,6 +104,7 @@ function hub(partial) {
     meta_keywords: partial.meta_keywords || '',
     sort_order: partial.sort_order,
     featured: partial.featured == null ? 1 : (partial.featured ? 1 : 0),
+    recommended: partial.recommended ? 1 : 0,
     group: partial.group || 'sheet',
     designs: partial.designs,
     cover_image: partial.cover_image || null,

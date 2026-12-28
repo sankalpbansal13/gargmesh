@@ -39,10 +39,10 @@ function buildCategory() {
   return hub({
     slug: 'powder-coated-welded-mesh',
     name: 'Powder-coated Welded Mesh',
-    short_desc: 'Same five welded openings, powder coated. Colours match chain-link PVC.',
+    short_desc: 'Five welded openings in powder-coated mild steel.',
     description: 'Powder-coated welded mesh from Garg Industrial Mesh, Sector 9 Noida. Same five openings as plain welded mesh, on mild steel, in dark green, light green, black, blue or grey. Other colours on request.',
     meta_title: 'Powder-coated Welded Mesh Noida | Garg',
-    meta_description: 'Powder-coated welded mesh in Noida — five openings, PVC colours. Quote 9910238277.',
+    meta_description: 'Compare five powder-coated welded mesh openings on a mild steel base. Confirm the wire diameter, colour and dimensions for your quote in Noida.',
     meta_keywords: 'powder coated welded mesh noida, coloured weld mesh',
     sort_order: 12,
     group: 'sheet',
@@ -59,7 +59,7 @@ function buildCategory() {
             ['1″ × 1″', '10 g (3 mm)'],
             ['1″ × 1″', '12 g (2.5 mm)'],
             ['2″ × 2″', '10 g (3 mm)'],
-            ['1″ × 3″', '8 g (4 mm)'],
+            ['3″ wide × 1″ high', '8 g (4 mm)'],
             ['4″ × 4″', '10 g (3 mm)']
           ],
           [

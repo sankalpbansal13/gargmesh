@@ -1,0 +1,12 @@
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <div class="container">
+    <% breadcrumbs.forEach(function(crumb, index) { %>
+      <% if (index) { %><span aria-hidden="true"> › </span><% } %>
+      <% if (index === breadcrumbs.length - 1) { %>
+      <span aria-current="page"><%= crumb.name %></span>
+      <% } else { %>
+      <a href="<%= crumb.href %>"><%= crumb.name %></a>
+      <% } %>
+    <% }); %>
+  </div>
+</nav>

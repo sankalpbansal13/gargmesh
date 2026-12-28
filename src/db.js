@@ -165,6 +165,7 @@ addColumnIfMissing('product_images', 'alt_text', 'TEXT');
 addColumnIfMissing('product_images', 'is_cover', 'INTEGER DEFAULT 0');
 addColumnIfMissing('product_images', 'width', 'INTEGER');
 addColumnIfMissing('product_images', 'height', 'INTEGER');
+addColumnIfMissing('categories', 'recommended', 'INTEGER NOT NULL DEFAULT 0 CHECK (recommended IN (0, 1))');
 addColumnIfMissing('designs', 'admin_edited', 'INTEGER DEFAULT 0');
 addColumnIfMissing('designs', 'custom', 'INTEGER DEFAULT 0');
 addColumnIfMissing('posts', 'admin_edited', 'INTEGER DEFAULT 0');

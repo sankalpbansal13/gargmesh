@@ -225,8 +225,8 @@ const STUDIO_OWNED_CATS = new Set([
  * Copy AI studio covers from assets/studio into uploads and set as design covers.
  * Each studio-owned category replaces its gallery (no leftover source duplicates).
  * - Welded: one product shot + measure diagram (skip near-same SKU+shape pair)
- * - Chain / Machhar / PVC / Monkey / Net: distinct studio pack only
- * - Bird spikes: one material-specific cover
+ * - Chain / Machhar / Net: distinct studio pack only
+ * - PVC and spikes: photos assigned per design
  * - Expanded: front / back / light-through per design
  */
 function ensureStudioImages() {
@@ -236,13 +236,8 @@ function ensureStudioImages() {
      (design_id, filename, caption, alt_text, sort_order, is_cover, width, height, material_slug)
      VALUES (?,?,?,?,?,?,?,?,?)`
   );
-  const getDesign = db.prepare(
-    `SELECT d.id, d.name FROM designs d
-     JOIN categories c ON c.id = d.category_id
-     WHERE c.slug = ? AND d.slug = ? AND d.deleted = 0`
-  );
   const getDesignsInCat = db.prepare(
-    `SELECT d.id, d.name, d.slug FROM designs d
+    `SELECT d.id, d.name, d.slug, COALESCE(d.admin_edited, 0) AS admin_edited, COALESCE(d.custom, 0) AS custom FROM designs d
      JOIN categories c ON c.id = d.category_id
      WHERE c.slug = ? AND d.deleted = 0`
   );
@@ -253,6 +248,7 @@ function ensureStudioImages() {
 
   function wipeCat(catSlug) {
     for (const design of getDesignsInCat.all(catSlug)) {
+      if (catSlug === 'ss-welded-mesh' && design.slug === 'ss-welded-04' && (design.admin_edited || design.custom)) continue;
       clearDesignGallery.run(design.id);
     }
   }
@@ -285,13 +281,14 @@ function ensureStudioImages() {
     if (copyIfNeeded(src, dest, true)) copied++;
   });
   for (const design of getDesignsInCat.all('ss-welded-mesh')) {
+    if (design.slug === 'ss-welded-04' && (design.admin_edited || design.custom)) continue;
     const seen = new Set();
     const shapeRow = db.prepare('SELECT hole_shape FROM designs WHERE id = ?').get(design.id);
     const isRect = shapeRow && /rect/i.test(shapeRow.hole_shape || '');
     const shapeFile = isRect ? rectDest : squareDest;
     const pad = (design.slug.match(/(\d+)$/) || [])[1];
     let coverFile = shapeFile;
-    if (pad) {
+    if (pad && !isRect) {
       const src = path.join(ssDir, `ss-welded-${pad}.png`);
       const dest = `studio-ss-welded-${pad}.png`;
       if (copyIfNeeded(src, dest, true)) copied++;
@@ -300,12 +297,12 @@ function ensureStudioImages() {
     addImage(
       design,
       coverFile,
-      `${design.name} — ${isRect ? 'rectangular' : 'square'} — Garg Industrial Mesh`,
+      `${design.name} — ${isRect ? 'rectangular mesh illustration' : 'square'} — Garg Industrial Mesh`,
       1,
       true,
       seen
     );
-    addImage(design, measureDest, `${design.name} — how to measure — Garg Industrial Mesh`, 2, false, seen);
+    if (!isRect) addImage(design, measureDest, `${design.name} — how to measure — Garg Industrial Mesh`, 2, false, seen);
   }
 
   // Replace gallery with curated studio pack (distinct views only)
@@ -336,9 +333,7 @@ function ensureStudioImages() {
   }
 
   linkPack('chain-link-mesh', [
-    { src: 'shared/chain-link-shared.png', dest: 'studio-chain-link-shared.png' },
-    { src: 'shared/chain-link-sizes.png', dest: 'studio-chain-link-sizes.png' },
-    { src: 'shared/chain-link-roll.png', dest: 'studio-chain-link-roll.png' }
+    { src: 'shared/chain-link-shared.png', dest: 'studio-chain-link-shared.png', alt: 'Illustration of metal chain-link mesh; opening size is illustrative' }
   ]);
   linkPack('door-machhar-jali', [
     { src: 'shared/machhar-shared.png', dest: 'studio-machhar-shared.png' },
@@ -346,37 +341,87 @@ function ensureStudioImages() {
     { src: 'shared/machhar-weave.png', dest: 'studio-machhar-weave.png' },
     { src: 'shared/machhar-cartons.png', dest: 'studio-machhar-cartons.png' }
   ]);
-  linkPack('pvc-plastic-jali', [
-    {
-      src: path.join(root, 'assets', 'catalog-photos', 'pvc-jali-roll.png'),
-      dest: 'pvc-jali-roll.png',
-      alt: 'Green hexagonal PVC plastic jali roll — Garg Industrial Mesh'
-    },
-    { src: 'shared/pvc-closeup.png', dest: 'studio-pvc-closeup.png' },
-    { src: 'shared/pvc-rolls.png', dest: 'studio-pvc-rolls.png' },
-    { src: 'shared/pvc-hero-rolls.png', dest: 'studio-pvc-hero-rolls.png' },
-    { src: 'shared/pvc-construction.png', dest: 'studio-pvc-construction.png' },
-    { src: 'shared/pvc-tree-guard.png', dest: 'studio-pvc-tree-guard.png' },
-    { src: 'shared/pvc-rain-fence.png', dest: 'studio-pvc-rain-fence.png' },
-    { src: 'shared/pvc-garden.png', dest: 'studio-pvc-garden.png' }
+  // Replace only the shared seed photos. Keep photos uploaded for individual designs.
+  const pvcReferences = new Map([
+    ['pvc-jali-01', [
+      ['pvc-plastic-mesh-rolls-reference.png', 'Green plastic mesh rolls'],
+      ['pvc-plastic-mesh-closeup-reference.png', 'Close-up of green plastic mesh']
+    ]],
+    ['pvc-mini-hex', [
+      ['pvc-plastic-mesh-closeup-reference.png', 'Shared PVC mesh reference showing a green mesh close-up']
+    ]],
+    ['pvc-rp', [
+      ['pvc-plastic-mesh-rolls-reference.png', 'Shared PVC mesh reference showing green plastic mesh rolls']
+    ]],
+    ['pvc-mosquito-net', [
+      ['pvc-plastic-mesh-fine-reference.png', 'Ivory fine plastic mosquito mesh']
+    ]]
   ]);
+  const removeSharedPvc = db.prepare(`
+    DELETE FROM design_images WHERE design_id = ? AND filename IN (
+      'pvc-jali-roll.png', 'studio-pvc-closeup.png', 'studio-pvc-rolls.png',
+      'studio-pvc-hero-rolls.png', 'studio-pvc-construction.png',
+      'studio-pvc-tree-guard.png', 'studio-pvc-rain-fence.png', 'studio-pvc-garden.png'
+    )
+  `);
+  const getPvcImages = db.prepare('SELECT filename, is_cover FROM design_images WHERE design_id = ?');
+  for (const design of getDesignsInCat.all('pvc-plastic-jali')) {
+    if (design.custom) continue;
+    removeSharedPvc.run(design.id);
+    if (design.admin_edited) continue;
+    const references = pvcReferences.get(design.slug) || [];
+    const existingImages = getPvcImages.all(design.id);
+    if (existingImages.some(({ filename }) => !references.some(([reference]) => reference === filename))) continue;
+    references.forEach(([filename, alt], index) => {
+      const available = copyIfNeeded(path.join(root, 'public', 'images', filename), filename);
+      if (available && !existingImages.some((image) => image.filename === filename)) {
+        const cover = index === 0 && !existingImages.some((image) => image.is_cover);
+        addImage(design, filename, alt, index + 1, cover);
+      }
+    });
+  }
 
-  // Bird spikes — one material-specific cover (no shared balcony dumps)
-  wipeCat('bird-spikes');
-  [
-    ['polycarbonate-bird-spikes', 'shared/bird-spikes-pc.png', 'studio-bird-spikes-pc.png'],
-    ['ss-304-bird-spikes', 'shared/bird-spikes-ss.png', 'studio-bird-spikes-ss.png']
-  ].forEach(([slug, srcRel, dest]) => {
-    const src = path.join(studioRoot, srcRel);
-    if (copyIfNeeded(src, dest, true)) copied++;
-    const design = getDesign.get('bird-spikes', slug);
-    if (design) addImage(design, dest, `${design.name} — studio — Garg Industrial Mesh`, 1, true, new Set());
-  });
-
-  linkPack('monkey-spikes', [
-    { src: 'shared/monkey-spikes-pc.png', dest: 'studio-monkey-spikes-pc.png' },
-    { src: 'shared/monkey-spikes-installed.png', dest: 'studio-monkey-spikes-installed.png' }
+  const spikePhotos = new Map([
+    ['polycarbonate-bird-spikes', [
+      ['polycarbonate-bird-spikes-measurement.png', 'Overhead photo of a clear polycarbonate bird spike strip beside a tape measure'],
+      ['polycarbonate-bird-spikes-overhead.webp', 'Clear polycarbonate bird spike strip, overhead view'],
+      ['polycarbonate-bird-spikes-detail.webp', 'Clear polycarbonate bird spike strip, second overhead view']
+    ]],
+    ['ss-304-bird-spikes', [
+      ['stainless-bird-spikes-perspective.webp', 'Stainless steel bird spikes with V-shaped wires on a clear base'],
+      ['stainless-bird-spikes-overhead.webp', 'Overhead view of stainless steel bird spikes on a clear base']
+    ]],
+    ['monkey-spikes', [
+      ['monkey-spikes-studio-illustration.png', 'Studio illustration of a clear polycarbonate monkey spike strip'],
+      ['monkey-spikes-overhead.webp', 'Clear polycarbonate monkey spike strip, overhead view'],
+      ['monkey-spikes-side.webp', 'Side perspective of the clear polycarbonate monkey spike strip']
+    ]]
   ]);
+  const removeStudioSpikePhotos = db.prepare(`
+    DELETE FROM design_images WHERE design_id = ? AND filename IN (
+      'studio-bird-spikes-pc.png', 'studio-bird-spikes-ss.png',
+      'studio-monkey-spikes-pc.png', 'studio-monkey-spikes-installed.png'
+    )
+  `);
+  const getSpikeImages = db.prepare('SELECT filename, is_cover FROM design_images WHERE design_id = ?');
+  const setSpikeCover = db.prepare('UPDATE design_images SET is_cover = (filename = ?) WHERE design_id = ?');
+  for (const category of ['bird-spikes', 'monkey-spikes']) {
+    for (const design of getDesignsInCat.all(category)) {
+      const photos = spikePhotos.get(design.slug);
+      if (!photos || design.custom) continue;
+      const available = photos.filter(([filename]) =>
+        copyIfNeeded(path.join(root, 'assets', 'catalog-photos', filename), filename));
+      if (!available.length) continue;
+      removeStudioSpikePhotos.run(design.id);
+      const existing = getSpikeImages.all(design.id);
+      available.forEach(([filename, alt], index) => {
+        if (!existing.some((image) => image.filename === filename)) {
+          addImage(design, filename, alt, index + 1, false);
+        }
+      });
+      setSpikeCover.run(available[0][0], design.id);
+    }
+  }
   // Re-attached after wipeCat inside linkPack, so these survive STUDIO_OWNED.
   linkPack('anti-bird-net', [
     {
@@ -423,8 +468,8 @@ function ensureExclusiveProductPhotos() {
     {
       category: 'construction-net',
       images: [
-        { file: 'construction-net-closeup.jpg', cover: true, alt: 'Construction net close-up — Garg Industrial Mesh' },
-        { file: 'construction-net-stock.jpg', cover: false, alt: 'Construction net in stock — Garg Industrial Mesh' }
+        { file: 'construction-net-roll-reference.png', cover: true, alt: 'Green construction net roll, reference image' },
+        { file: 'construction-net-application-reference.png', cover: false, alt: 'Construction netting on a building, application reference' }
       ]
     },
     {
@@ -436,7 +481,8 @@ function ensureExclusiveProductPhotos() {
     {
       category: 'pop-plaster-jali',
       images: [
-        { file: 'pop-jali.png', cover: true, alt: 'Square POP plaster jali rolls — Garg Industrial Mesh' }
+        { file: 'pop-jali-mesh-roll.png', cover: true, alt: 'Single POP plaster jali mesh roll' },
+        { file: 'pop-jali-mesh-rolls.png', cover: false, alt: 'Multiple POP plaster jali mesh rolls' }
       ]
     },
     {
@@ -481,6 +527,8 @@ function ensureExclusiveProductPhotos() {
     }
   ];
   const perDesign = [
+    { category: 'laser-cut-panels', slug: 'hexagon-square', file: 'laser-hexagon-square-preview.jpg', alt: 'Hexagon and square laser-cut panel sample' },
+    { category: 'laser-cut-panels', slug: 'hexagon-square', file: 'laser-hexagon-square-detail.jpg', alt: 'Detail of the dark-finish hexagon and square panel sample' },
     { category: 'number-perforated', slug: 'mill-3', file: 'mill-3-060.png', alt: '3 No. perforated sheet, 0.60 mm hole — Garg Industrial Mesh' },
     { category: 'number-perforated', slug: 'mill-4', file: 'mill-4-080.png', alt: '4 No. perforated sheet, 0.80 mm hole — Garg Industrial Mesh' },
     { category: 'number-perforated', slug: 'mill-5', file: 'mill-5-100.png', alt: '5 No. perforated sheet, 1 mm hole — Garg Industrial Mesh' },
@@ -497,7 +545,7 @@ function ensureExclusiveProductPhotos() {
     { category: 'number-perforated', slug: 'mill-15', file: 'mill-15-800.png', alt: '15 No. perforated sheet, 8 mm hole — Garg Industrial Mesh' }
   ];
   const getDesigns = db.prepare(
-    `SELECT d.id, d.name, d.slug, COALESCE(d.admin_edited, 0) AS admin_edited FROM designs d
+    `SELECT d.id, d.name, d.slug, COALESCE(d.admin_edited, 0) AS admin_edited, COALESCE(d.custom, 0) AS custom FROM designs d
      JOIN categories c ON c.id = d.category_id
      WHERE c.slug = ? AND c.deleted = 0 AND d.deleted = 0`
   );
@@ -508,6 +556,7 @@ function ensureExclusiveProductPhotos() {
      VALUES (?,?,?,?,?,?,?,?,?)`
   );
   const setCover = db.prepare('UPDATE design_images SET is_cover = 1 WHERE design_id = ? AND filename = ?');
+  const removeOldPopImage = db.prepare("DELETE FROM design_images WHERE design_id = ? AND filename = 'pop-jali.png'");
 
   let copied = 0;
   let linked = 0;
@@ -515,7 +564,7 @@ function ensureExclusiveProductPhotos() {
   for (const set of sets) {
     const cover = set.images.find((img) => img.cover) || set.images[0];
     for (const img of set.images) {
-      const src = path.join(photoDir, img.file);
+      const src = set.category === 'construction-net' ? path.join(root, 'public', 'images', img.file) : path.join(photoDir, img.file);
       const destAbs = path.join(uploadsDir, img.file);
       const before = fs.existsSync(destAbs);
       // PVC chain-link rolls must replace the previous upload even when the dest already exists.
@@ -527,7 +576,12 @@ function ensureExclusiveProductPhotos() {
       }
     }
     for (const design of getDesigns.all(set.category)) {
-      if (design.admin_edited) continue;
+      if (design.admin_edited || (set.category === 'construction-net' && design.custom)) continue;
+      if (set.category === 'powder-coated-welded-mesh' && design.slug === 'pc-ss-welded-04') continue;
+      if (set.category === 'chain-link-mesh') continue;
+      if (set.category === 'pop-plaster-jali' && !design.custom && fs.existsSync(path.join(uploadsDir, cover.file))) {
+        removeOldPopImage.run(design.id);
+      }
       const sortStart = set.sortStart || 1;
       set.images.forEach((img, i) => {
         if (!fs.existsSync(path.join(uploadsDir, img.file))) return;
@@ -539,9 +593,32 @@ function ensureExclusiveProductPhotos() {
       const hasCover = db.prepare(
         'SELECT COUNT(*) AS c FROM design_images WHERE design_id = ? AND is_cover = 1'
       ).get(design.id).c;
+      if (set.category === 'construction-net' && db.prepare("SELECT 1 FROM design_images WHERE design_id = ? AND is_cover = 1 AND filename IN ('construction-net-closeup.jpg', 'construction-net-stock.jpg')").get(design.id)) {
+        db.prepare('UPDATE design_images SET is_cover = 0 WHERE design_id = ?').run(design.id);
+        setCover.run(design.id, cover.file);
+      }
       if (!hasCover && cover && fs.existsSync(path.join(uploadsDir, cover.file))) {
         setCover.run(design.id, cover.file);
       }
+    }
+  }
+
+  // The shared colour photographs show square mesh. Use the existing rectangular
+  // illustration for the rectangular coated SKU, while preserving admin edits.
+  const coatedRect = getDesigns.all('powder-coated-welded-mesh')
+    .find((design) => design.slug === 'pc-ss-welded-04' && !design.admin_edited && !design.custom);
+  if (coatedRect) {
+    const image = 'studio-welded-rect.png';
+    const src = path.join(root, 'assets', 'studio', 'ss-welded', 'welded-rect.png');
+    copyIfNeeded(src, image, true);
+    if (fs.existsSync(path.join(uploadsDir, image))) {
+      db.prepare("DELETE FROM design_images WHERE design_id = ? AND filename IN ('welded-pvc-dark-green.png', 'welded-pvc-blue.png')").run(coatedRect.id);
+      if (!hasFile.get(coatedRect.id, image)) {
+        insert.run(coatedRect.id, image, '', 'Illustration of horizontal rectangular welded mesh, colour not shown', 1, 0, null, null, null);
+        linked++;
+      }
+      const cover = db.prepare('SELECT 1 FROM design_images WHERE design_id = ? AND is_cover = 1').get(coatedRect.id);
+      if (!cover) setCover.run(coatedRect.id, image);
     }
   }
 
@@ -585,6 +662,9 @@ function ensureExclusiveProductPhotos() {
     if (!hasFile.get(design.id, item.file)) {
       insert.run(design.id, item.file, '', item.alt, 1, 0, null, null, null);
       linked++;
+    } else if (item.file === 'laser-hexagon-square-preview.jpg') {
+      db.prepare("UPDATE design_images SET alt_text = ? WHERE design_id = ? AND filename = ? AND alt_text = 'Hexagon and square laser-cut panel rendering'")
+        .run(item.alt, design.id, item.file);
     }
     const hasCover = db.prepare(
       'SELECT COUNT(*) AS c FROM design_images WHERE design_id = ? AND is_cover = 1'

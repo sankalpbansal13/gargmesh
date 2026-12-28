@@ -1,3 +1,4 @@
+const laserPanels = require('./laser-cut-panels');
 const ssWelded = require('./ss-welded');
 const expanded = require('./expanded-mesh');
 const chainLink = require('./chain-link');
@@ -16,7 +17,7 @@ const chickenMesh = require('./chicken-mesh');
 const corrugated = require('./corrugated');
 
 const EXTRA_MODULES = [
-  ssWelded, expanded, chainLink, machhar, pvc, bird,
+  laserPanels, ssWelded, expanded, chainLink, machhar, pvc, bird,
   powderWelded, barbed, fineMesh, millJali, acoustic, popJali, fiberMesh,
   constructionNet, chickenMesh, corrugated
 ];
@@ -29,6 +30,7 @@ const CATEGORY_GROUPS = {
 
 function extraCategories() {
   return [
+    laserPanels.buildCategory(),
     ssWelded.buildCategory(),
     expanded.buildCategory(),
     chainLink.buildCategory(),

@@ -12,6 +12,7 @@
     })();
   </script>
   <title><%= title %></title>
+  <% if (typeof noindex !== 'undefined' && noindex) { %><meta name="robots" content="noindex, follow"><% } %>
   <% if (typeof meta_description !== 'undefined') { %><meta name="description" content="<%= meta_description %>"><% } %>
   <% if (typeof meta_keywords !== 'undefined') { %><meta name="keywords" content="<%= meta_keywords %>"><% } %>
   <link rel="canonical" href="<%= site.url %><%= path %>">
@@ -38,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261227g">
+  <link rel="stylesheet" href="/css/style.css?v=20261228c">
   <% if (typeof page !== 'undefined' && page === 'projects') { %><link rel="stylesheet" href="/project-media/projects.css?v=20261227g"><% } %>
   <% if (typeof jsonLd !== 'undefined') { %>
   <script type="application/ld+json"><%- safeJsonLd(jsonLd) %></script>

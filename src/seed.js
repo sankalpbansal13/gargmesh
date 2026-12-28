@@ -52,6 +52,9 @@ function syncDesignMaterials(catalog) {
     for (const cat of catalog.categories) {
       const catRow = getCat.get(cat.slug);
       if (!catRow) continue;
+      if (cat.recommended !== undefined) {
+        db.prepare('UPDATE categories SET recommended = ? WHERE id = ?').run(cat.recommended ? 1 : 0, catRow.id);
+      }
       for (const d of cat.designs) {
         const designRow = getDesign.get(catRow.id, d.slug);
         if (!designRow || designRow.admin_edited || designRow.custom) continue;
@@ -129,8 +132,8 @@ function ensureCatalog() {
 
   const insertCat = db.prepare(`
     INSERT INTO categories
-    (slug, name, short_desc, description, guide_sections, meta_title, meta_description, meta_keywords, sort_order, featured)
-    VALUES (@slug, @name, @short_desc, @description, @guide_sections, @meta_title, @meta_description, @meta_keywords, @sort_order, @featured)
+    (slug, name, short_desc, description, guide_sections, meta_title, meta_description, meta_keywords, sort_order, featured, recommended)
+    VALUES (@slug, @name, @short_desc, @description, @guide_sections, @meta_title, @meta_description, @meta_keywords, @sort_order, @featured, @recommended)
   `);
   const getCat = db.prepare('SELECT id FROM categories WHERE slug = ?');
   const insertDesign = db.prepare(`
@@ -188,7 +191,8 @@ function ensureCatalog() {
           meta_description: cat.meta_description,
           meta_keywords: cat.meta_keywords,
           sort_order: cat.sort_order,
-          featured: cat.featured
+          featured: cat.featured,
+          recommended: cat.recommended ? 1 : 0
         });
         catRow = getCat.get(cat.slug);
         catsAdded++;

@@ -1,22 +1,24 @@
 const { mat } = require('./helpers');
 
-// Specs from source/expanded mesh/<name>/data.txt (Triton has empty SPECS FILE).
+// Specs from source/expanded mesh/<name>/data.txt with SWD/LWD swapped so SWD < LWD
+// per standard convention (confirmed against INDOMESH.FACADE PDF).
+// Note: Ariel & Dione share identical source dimensions; Triton's SPECS FILE is empty.
 const DESIGNS = [
-  { name: 'Ariel', swd: 115, lwd: 55, strand: 20 },
-  { name: 'Atlas', swd: 75, lwd: 25, strand: 20 },
-  { name: 'Calypso', swd: 180, lwd: 55, strand: 43 },
-  { name: 'Dione', swd: 115, lwd: 55, strand: 20 },
-  { name: 'Europa', swd: 65, lwd: 30, strand: 20 },
-  { name: 'Helene', swd: 40, lwd: 15, strand: 4 },
-  { name: 'Janus', swd: 80, lwd: 15, strand: 5 },
-  { name: 'Miranda', swd: 40, lwd: 20, strand: 15 },
-  { name: 'Pan', swd: 25, lwd: 15, strand: 12 },
-  { name: 'Phoebe', swd: 40, lwd: 15, strand: 3 },
-  { name: 'Rhea', swd: 40, lwd: 15, strand: 12 },
-  { name: 'Telesto', swd: 25, lwd: 7, strand: 5 },
-  { name: 'Tethys', swd: 25, lwd: 15, strand: 8 },
-  { name: 'Titan', swd: 18, lwd: 9, strand: 4 },
-  { name: 'Triton', swd: 75, lwd: 15, strand: 8 }
+  { name: 'Ariel', swd: 55, lwd: 115, strand: 20 },
+  { name: 'Atlas', swd: 25, lwd: 75, strand: 20 },
+  { name: 'Calypso', swd: 55, lwd: 180, strand: 43 },
+  { name: 'Dione', swd: 55, lwd: 115, strand: 20 },
+  { name: 'Europa', swd: 30, lwd: 65, strand: 20 },
+  { name: 'Helene', swd: 15, lwd: 40, strand: 4 },
+  { name: 'Janus', swd: 15, lwd: 80, strand: 5 },
+  { name: 'Miranda', swd: 20, lwd: 40, strand: 15 },
+  { name: 'Pan', swd: 15, lwd: 25, strand: 12 },
+  { name: 'Phoebe', swd: 15, lwd: 40, strand: 3 },
+  { name: 'Rhea', swd: 15, lwd: 40, strand: 12 },
+  { name: 'Telesto', swd: 7, lwd: 25, strand: 5 },
+  { name: 'Tethys', swd: 15, lwd: 25, strand: 8 },
+  { name: 'Titan', swd: 9, lwd: 18, strand: 4 },
+  { name: 'Triton', swd: 15, lwd: 75, strand: 8 }
 ];
 
 const MATERIALS = [
@@ -41,8 +43,10 @@ function padSpec(v) {
   return v == null || Number.isNaN(Number(v)) ? null : Number(v);
 }
 
+const DIMENSION_NOTE = 'Confirm sheet thickness, size and sample dimensions with GARG before ordering.';
+
 function shortFor(d) {
-  if (d.swd == null) return 'Expanded metal mesh — confirm SWD, LWD and strand width on RFQ';
+  if (d.swd == null || d.lwd == null || d.strand == null) return DIMENSION_NOTE;
   return `SWD ${d.swd} mm · LWD ${d.lwd} mm · Strand ${d.strand} mm`;
 }
 
@@ -56,7 +60,7 @@ function guideSections() {
     {
       id: 'glossary',
       title: 'SWD, LWD & strand width',
-      body: 'Use these three numbers when ordering. They come from our measured stock patterns — not invented sizes.',
+      body: DIMENSION_NOTE,
       bullets: [
         'SWD — Short Way of Diamond: the shorter centre-to-centre distance across the diamond (mm)',
         'LWD — Long Way of Diamond: the longer centre-to-centre distance across the diamond (mm)',
@@ -67,7 +71,7 @@ function guideSections() {
     {
       id: 'stock',
       title: 'Stock patterns',
-      body: 'Each design keeps its source name. Specs below are from our pattern data sheets.',
+      body: 'Use the design names below when asking for a sample or matching an existing panel. Confirm sheet thickness, size and sample dimensions before ordering.',
       tables: [[
         ['Design', 'SWD (mm)', 'LWD (mm)', 'Strand (mm)'],
         ...DESIGNS.map((d) => [
@@ -95,7 +99,7 @@ function guideSections() {
       faqs: [
         {
           q: 'How do I specify an expanded mesh order?',
-          a: 'Name the design (e.g. Ariel), confirm SWD / LWD / strand from our table, then material, thickness, sheet size and quantity.'
+          a: 'Name the design, material, thickness, sheet size and quantity. Share a drawing or sample so we can confirm the short and long diamond dimensions and strand width.'
         },
         {
           q: 'Do you deliver in Delhi NCR?',
@@ -111,7 +115,7 @@ function buildCategory() {
     const slug = d.name.toLowerCase();
     const short = shortFor(d);
     const faq = [
-      { q: 'What is ' + d.name + '?', a: d.swd != null ? d.name + ' expanded mesh: ' + short + '.' : d.name + ' expanded mesh — confirm SWD, LWD and strand on the RFQ (specs file pending).' },
+      { q: 'What is ' + d.name + '?', a: d.name + ' expanded mesh: ' + short + '. ' + DIMENSION_NOTE },
       { q: 'Which materials?', a: 'Mild Steel, Aluminium and Stainless Steel. Confirm thickness and sheet size on the RFQ.' },
       { q: 'NCR delivery?', a: 'Yes — Garg Industrial Mesh supplies from Sector 9, Noida across Delhi NCR.' }
     ];
@@ -124,11 +128,11 @@ function buildCategory() {
       angle_deg: null,
       open_area_pct: padSpec(d.strand),
       short_desc: short,
-      description: d.name + ' expanded metal mesh. ' + short + '. Mild Steel, Aluminium or Stainless Steel from Garg Industrial Mesh, Sector 9 Noida.',
+      description: d.name + ' expanded metal mesh (' + short + '). ' + DIMENSION_NOTE + ' Mild steel, aluminium or stainless steel from Garg Industrial Mesh, Noida.',
       applications: 'Guards, walkways, facades, grilles, machine protection, screens',
       faq: JSON.stringify(faq),
       meta_title: d.name + ' Expanded Mesh Noida | Garg',
-      meta_description: 'Buy ' + d.name + ' expanded mesh in Noida — ' + short + '. MS, aluminium, SS. Quote 9910238277.',
+      meta_description: 'Compare ' + d.name + ' expanded mesh (' + short + ') in mild steel, aluminium and stainless steel. ' + DIMENSION_NOTE,
       meta_keywords: 'expanded mesh, ' + d.name.toLowerCase() + ' expanded mesh, expanded metal noida',
       sort_order: i + 1,
       featured: i < 4 ? 1 : 0,
@@ -142,10 +146,10 @@ function buildCategory() {
     slug: 'expanded-mesh',
     name: 'Expanded Mesh',
     short_desc: 'Named expanded metal patterns (SWD / LWD / strand) in MS, aluminium and stainless — Noida.',
-    description: 'Expanded metal mesh from Garg Industrial Mesh, Sector 9 Noida. Stock patterns named Ariel through Triton with measured SWD, LWD and strand width.',
+    description: 'Expanded metal mesh patterns from Garg Industrial Mesh, Sector 9, Noida. Confirm the diamond and strand measurements for the pattern you choose.',
     guide_sections: JSON.stringify(guideSections()),
     meta_title: 'Expanded Mesh Noida | SWD LWD Strand | Garg Industrial Mesh',
-    meta_description: 'Expanded mesh supplier in Noida — named stock patterns with SWD/LWD/strand specs. MS, aluminium, SS. Quote 9910238277.',
+    meta_description: 'Expanded mesh supplier in Noida. Compare named patterns in mild steel, aluminium and stainless steel and confirm dimensions before ordering.',
     meta_keywords: 'expanded mesh noida, expanded metal mesh, SWD LWD strand, aluminium expanded mesh',
     sort_order: 5,
     featured: 1,

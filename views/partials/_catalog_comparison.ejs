@@ -1,0 +1,26 @@
+<% if (comparison && (comparison.area || comparison.nearby.length || comparison.materials?.length)) { %>
+<section class="wiz-detail" aria-labelledby="catalog-compare-title">
+  <h2 class="wiz-detail-title" id="catalog-compare-title">Compare nearby options</h2>
+  <% if (comparison.area) { %>
+  <p>Nominal panel area is <strong><%= comparison.area %> sq ft</strong> before overlap or cuts.</p>
+  <% } else if (comparison.nearby.length) { %>
+  <p class="wiz-help">Nearest listed openings with the same hole shape and layout. Open area is for the perforated field.</p>
+  <% } %>
+  <% if (comparison.nearby.length) { %>
+  <ul class="wiz-bullets">
+    <% comparison.nearby.forEach(function(option) { %>
+    <li><a href="<%= option.href %>"><%= option.name %></a><% if (option.detail) { %> · <%= option.detail %><% } %></li>
+    <% }); %>
+  </ul>
+  <% } %>
+  <% if (comparison.materials?.length) { %>
+  <h3>Same pattern in other materials</h3>
+  <p class="wiz-help">Compare the listed geometry, then confirm the material grade, thickness and finish for your application.</p>
+  <ul class="wiz-bullets">
+    <% comparison.materials.forEach(function(option) { %>
+    <li><a href="<%= option.href %>"><%= option.name %></a></li>
+    <% }); %>
+  </ul>
+  <% } %>
+</section>
+<% } %>

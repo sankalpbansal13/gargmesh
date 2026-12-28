@@ -1,14 +1,21 @@
-<% const meta_description = "Step 1: choose your product type — sheet & mesh or animal prevention from Garg Industrial Mesh, Noida."; %>
+<% const meta_description = "Browse wire mesh, perforated sheets, fencing and laser-cut panels from Garg Industrial Mesh, a wholesale supplier in Noida serving Delhi NCR."; %>
 <%- include('partials/_head', { meta_description: meta_description }) %>
 <%- include('partials/_header') %>
+<%- include('partials/_catalog_breadcrumbs') %>
 
 <section class="wiz-page">
   <div class="container">
     <%- include('partials/_wizard', { wizardStep: 1 }) %>
     <header class="wiz-head">
       <p class="wiz-kicker">Step 1 of 3</p>
-      <h1>Choose product type</h1>
-      <p class="wiz-help">Pick the product you need. Next you’ll choose the design, then the material.</p>
+      <h1>Wire Mesh, Perforated Sheets &amp; Fencing Catalogue</h1>
+      <p class="wiz-help">Choose a product, then compare designs and materials. Request a wholesale quote for bulk or project quantities.</p>
+      <div class="catalog-search" role="search">
+        <label class="sr-only" for="catalogSearch">Search products</label>
+        <input type="search" id="catalogSearch" class="catalog-search-input" placeholder="Search products (e.g. perforated, expanded, chain link, bird spike)" autocomplete="off">
+        <button type="button" id="catalogSearchClear" class="catalog-search-clear" hidden>Clear</button>
+      </div>
+      <p id="catalogSearchStatus" class="wiz-help catalog-search-status" aria-live="polite" hidden></p>
     </header>
 
     <% const groupList = (typeof groups !== 'undefined' && groups && groups.length) ? groups : [{ key: 'all', label: '', categories: categories }]; %>
@@ -19,8 +26,8 @@
         <% if (!g.categories.length) { %>
           <p class="wiz-help">Catalogue updating — call <%= site.phone %> for a quote.</p>
         <% } %>
-        <% g.categories.forEach(function(c){ %>
-        <a href="/products/<%= c.slug %>" class="wiz-card">
+        <% g.categories.forEach(function(c){ const matNames = (c.materials || []).map(function(m){ return m.name; }).join(' '); %>
+        <a href="/products/<%= c.slug %>" class="wiz-card<%= c.recommended ? ' wiz-card-recommended' : '' %>" data-search="<%= [c.name, c.catalogTitle, c.slug.replace(/-/g, ' '), matNames].join(' ').toLowerCase() %>">
           <div class="wiz-card-media">
             <% if (c.image) { %>
               <img src="<%= c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy">
@@ -29,9 +36,9 @@
             <% } %>
           </div>
           <div class="wiz-card-body">
-            <h2>
-              <%= c.name %>
-              <span class="pill pill-count"><%= c.design_count || 0 %> designs</span>
+              <h2>
+                <%= c.catalogTitle %>
+              <span class="pill pill-count"><%= (c.design_count || 0) === 1 ? '1 design' : ((c.design_count || 0) + ' designs') %></span>
             </h2>
             <% if (c.materials && c.materials.length) { %>
             <div class="wiz-mat-block">

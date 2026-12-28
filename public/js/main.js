@@ -592,13 +592,18 @@
         Array.prototype.forEach.call(thumbsWrap.children, function (t, ti) {
           var on = ti === index;
           t.classList.toggle('active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.setAttribute(t.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-selected', String(on));
         });
       }
     }
     function next() { go(index + 1); }
     function prev() { go(index - 1); }
-    function start() { if (count > 1 && !reduceMotion) { stop(); timer = setInterval(next, INTERVAL); } }
+    function start() {
+      if (count > 1 && !reduceMotion && !slider.hasAttribute('data-slider-manual')) {
+        stop();
+        timer = setInterval(next, INTERVAL);
+      }
+    }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
     if (count > 1) {
@@ -1048,6 +1053,72 @@
         }
       });
     });
+  });
+
+  // ---- Instant search on /products ----
+  var searchInput = document.getElementById('catalogSearch');
+  if (searchInput) {
+    var searchClear = document.getElementById('catalogSearchClear');
+    var searchStatus = document.getElementById('catalogSearchStatus');
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.wiz-group'));
+    var applySearch = function () {
+      var q = (searchInput.value || '').trim().toLowerCase();
+      var totalShown = 0;
+      groups.forEach(function (g) {
+        var cards = Array.prototype.slice.call(g.querySelectorAll('.wiz-card[data-search]'));
+        var groupShown = 0;
+        cards.forEach(function (card) {
+          var hay = card.getAttribute('data-search') || '';
+          var match = !q || hay.indexOf(q) !== -1;
+          card.hidden = !match;
+          if (match) groupShown += 1;
+        });
+        g.hidden = !!q && groupShown === 0;
+        totalShown += groupShown;
+      });
+      if (searchClear) searchClear.hidden = !q;
+      if (searchStatus) {
+        searchStatus.hidden = !q;
+        if (q) {
+          searchStatus.textContent = totalShown
+            ? 'Showing ' + totalShown + ' matching product categor' + (totalShown === 1 ? 'y' : 'ies') + '.'
+            : 'No product categories match "' + searchInput.value.trim() + '". Try perforated, welded, expanded or spikes.';
+        }
+      }
+    };
+    searchInput.addEventListener('input', applySearch);
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        searchInput.value = '';
+        applySearch();
+        searchInput.focus();
+      });
+    }
+  }
+
+  // ---- Sync typed RFQ fields into WhatsApp quote link ----
+  document.querySelectorAll('[data-wa-sync]').forEach(function (waBtn) {
+    var box = waBtn.closest('#product-quote');
+    if (!box) return;
+    var form = box.querySelector('form[action="/enquiry"]');
+    if (!form) return;
+    var baseHref = waBtn.getAttribute('href') || '';
+    var baseMsg = waBtn.getAttribute('data-wa-base') || '';
+    var phoneMatch = baseHref.match(/wa\.me\/(\d+)/);
+    var waPhone = phoneMatch ? phoneMatch[1] : WA;
+    var updateWa = function () {
+      var parts = [baseMsg];
+      var specs = (form.querySelector('[name="specifications"]') || {}).value || '';
+      var qty = (form.querySelector('[name="quantity"]') || {}).value || '';
+      var nm = (form.querySelector('[name="name"]') || {}).value || '';
+      if (specs.trim()) parts.push('Specs: ' + specs.trim());
+      if (qty.trim()) parts.push('Quantity: ' + qty.trim());
+      if (nm.trim()) parts.push('Name: ' + nm.trim());
+      parts.push('Please share price & availability.');
+      waBtn.setAttribute('href', 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(parts.join(' ')));
+    };
+    form.addEventListener('input', updateWa);
+    form.addEventListener('change', updateWa);
   });
 
   // ---- Loading state on enquiry form submit ----

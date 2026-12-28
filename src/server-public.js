@@ -22,6 +22,8 @@ const { safeRedirectPath } = require('./safe-redirect');
 const { createSqliteSessionStore } = require('./session-store');
 const { GUIDE_SECTIONS, materialBySlug, buildDesignTech, faqsForDesign } = require('./seed-data');
 const { categoryGroup, GROUP_LABELS } = require('./catalog');
+const { patternPreviews: laserPatternPreviews, formedPanelPreviews } = require('./catalog/laser-cut-panels');
+const { products: localProducts, cities: localCities } = require('./local-product-pages');
 
 seedRun();
 
@@ -507,6 +509,21 @@ function enrichCategories(categories) {
 
 // ---------- PUBLIC ROUTES ----------
 
+function catalogSchema(type, base, entries) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    itemListElement: entries.map(({ name, href }, index) => ({
+      '@type': 'ListItem', position: index + 1, name, item: base + href
+    }))
+  };
+}
+
+const catalogTrail = [
+  { name: 'Home', href: '/' },
+  { name: 'Products', href: '/products' }
+];
+
 app.get('/', (req, res) => {
   const categories = enrichCategories(db.prepare(
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY featured DESC, sort_order ASC, name ASC'
@@ -528,16 +545,28 @@ app.get('/products', (req, res) => {
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY sort_order ASC, name ASC'
   ).all());
   categories.forEach((c) => {
+    c.catalogTitle = buyingCopy[c.slug]?.title || c.name;
     c.group = categoryGroup(c.slug);
     c.group_label = GROUP_LABELS[c.group] || c.group;
   });
+  const nonRecommended = categories.filter(c => !c.recommended);
   const groups = [
-    { key: 'sheet', label: GROUP_LABELS.sheet, categories: categories.filter((c) => c.group === 'sheet') },
-    { key: 'animal', label: GROUP_LABELS.animal, categories: categories.filter((c) => c.group === 'animal') }
+    { key: 'recommended', label: 'Recommended', categories: categories.filter(c => c.recommended) },
+    { key: 'sheet', label: GROUP_LABELS.sheet, categories: nonRecommended.filter((c) => c.group === 'sheet') },
+    { key: 'animal', label: GROUP_LABELS.animal, categories: nonRecommended.filter((c) => c.group === 'animal') }
   ].filter((g) => g.categories.length);
+  res.locals.path = '/products';
+  const base = res.locals.site.url;
+  const extraLd = [
+    catalogSchema('BreadcrumbList', base, catalogTrail),
+    catalogSchema('ItemList', base, groups.flatMap(group => group.categories.map(category => ({
+      name: category.catalogTitle, href: '/products/' + category.slug
+    }))))
+  ];
   res.render('products', {
-    title: 'Step 1: Choose product type | Garg Industrial Mesh',
-    categories, groups, page: 'products'
+    title: 'Wire Mesh, Perforated Sheets & Fencing Catalogue | GARG Noida',
+    meta_description: 'Browse the Garg Industrial Mesh catalogue for wire mesh, perforated sheets, fencing, laser-cut panels and netting. Compare designs and request a quote from Noida.',
+    breadcrumbs: catalogTrail, extraLd, categories, groups, page: 'products'
   });
 });
 
@@ -564,7 +593,7 @@ app.get('/products/:categorySlug', (req, res) => {
   ).get(req.params.categorySlug);
   if (!category) return res.status(404).render('404', { title: 'Category Not Found' });
 
-  const shape = (req.query.shape || '').trim();
+  const shape = typeof req.query.shape === 'string' ? req.query.shape.trim() : '';
   let sql = 'SELECT * FROM designs WHERE category_id = ? AND deleted = 0';
   const params = [category.id];
   if (category.slug === 'perforated-sheets' || String(category.slug).startsWith('perforated-')) {
@@ -580,6 +609,11 @@ app.get('/products/:categorySlug', (req, res) => {
 
   const designs = attachDesignCovers(db.prepare(sql).all(...params));
   designs.forEach((d) => {
+    if (category.slug === 'laser-cut-panels' && !d.image) {
+      d.patternPreview = laserPatternPreviews.get(d.slug);
+      d.formedPreview = formedPanelPreviews.get(d.slug);
+      d.image = d.patternPreview || d.formedPreview?.src;
+    }
     const mats = db.prepare(
       'SELECT slug, name FROM design_materials WHERE design_id = ? AND deleted = 0 ORDER BY sort_order ASC, name ASC'
     ).all(d.id);
@@ -594,15 +628,106 @@ app.get('/products/:categorySlug', (req, res) => {
   try { guideSections = category.guide_sections ? JSON.parse(category.guide_sections) : []; } catch (e) { guideSections = []; }
 
   res.locals.waText = `Hi Garg Industrial Mesh, I need ${category.name}. Please share patterns, materials & pricing.`;
-  const [productTitle, buyingIntro] = buyingCopy[category.slug] || [category.name, 'Compare available options and request a quote for your dimensions and quantity.'];
+  const buyingGuide = buyingCopy[category.slug];
+  const productTitle = buyingGuide?.title || category.name;
+  const buyingIntro = buyingGuide?.intro || 'Compare available options and request a quote for your dimensions and quantity.';
+  const categoryPath = '/products/' + category.slug;
+  res.locals.path = categoryPath;
+  const base = res.locals.site.url;
+  const breadcrumbs = [...catalogTrail, { name: productTitle, href: categoryPath }];
+  const extraLd = [catalogSchema('BreadcrumbList', base, breadcrumbs)];
+  if (designs.length) {
+    extraLd.push(catalogSchema('ItemList', base, designs.map(d => ({
+      name: d.name, href: categoryPath + '/' + d.slug
+    }))));
+  }
+  const activeCategory = db.prepare('SELECT name FROM categories WHERE slug = ? AND deleted = 0');
+  const relatedCategories = (buyingGuide?.related || []).flatMap(slug => {
+    const related = activeCategory.get(slug);
+    return related ? [{ name: buyingCopy[slug]?.title || related.name, href: '/products/' + slug }] : [];
+  });
   res.render('category', {
-    productTitle, buyingIntro,
-    title: category.meta_title || `${productTitle} Supplier in Noida | Garg Industrial Mesh`,
-    meta_description: category.meta_description || buyingIntro,
+    productTitle, buyingIntro, buyingGuide, relatedCategories, breadcrumbs, extraLd,
+    title: buyingGuide ? `${productTitle} in Noida | GARG` : (category.meta_title || productTitle),
+    meta_description: buyingGuide ? `${buyingIntro} Request a quote from Garg Industrial Mesh in Noida.` : (category.meta_description || buyingIntro),
     meta_keywords: category.meta_keywords,
-    category, designs, shape, guideSections, page: 'products'
+    category, designs, shape, guideSections, localProducts, localCities, page: 'products'
   });
 });
+
+const perforatedFamilies = {
+  'perforated-ms-gi-ss-al': 'MS, GI, stainless steel and aluminium',
+  'perforated-copper': 'Copper',
+  'perforated-brass': 'Brass'
+};
+
+function validPerforation(design) {
+  return ['Round', 'Square', 'Hexagonal'].includes(design.hole_shape) &&
+    [60, 90].includes(design.angle_deg) &&
+    Number.isFinite(design.hole_mm) && design.hole_mm > 0 &&
+    Number.isFinite(design.pitch_mm) && design.pitch_mm >= design.hole_mm;
+}
+
+function nearbySizes(entries, size, getSize) {
+  const ordered = [...entries].sort((a, b) => getSize(a) - getSize(b));
+  return [
+    ordered.findLast(entry => getSize(entry) < size),
+    ordered.find(entry => getSize(entry) > size)
+  ].filter(Boolean);
+}
+
+function birdPanelSize(design) {
+  const match = /^bird-panel-([1-9]\d?)x([1-9]\d?)$/.exec(design.slug);
+  if (!match || design.name !== `Bird net panel ${match[1]}×${match[2]} ft`) return null;
+  return { width: Number(match[1]), length: Number(match[2]) };
+}
+
+function catalogComparison(category, design) {
+  const categoryPath = '/products/' + category.slug;
+  if (Object.hasOwn(perforatedFamilies, category.slug) && validPerforation(design)) {
+    const peers = db.prepare(`
+      SELECT slug, name, hole_shape, hole_mm, pitch_mm, angle_deg, open_area_pct
+      FROM designs WHERE deleted = 0 AND category_id = ? AND hole_shape = ? AND angle_deg = ?
+      ORDER BY sort_order, slug
+    `).all(category.id, design.hole_shape, design.angle_deg).filter(validPerforation);
+    const alternatives = nearbySizes(peers, design.hole_mm, row => row.hole_mm);
+    const exactPattern = db.prepare(`
+      SELECT c.slug AS category_slug, d.slug
+      FROM designs d JOIN categories c ON c.id = d.category_id
+      WHERE c.slug IN (?, ?, ?) AND c.id != ? AND c.deleted = 0 AND d.deleted = 0
+        AND d.slug = ? AND d.hole_shape = ? AND d.angle_deg = ? AND d.hole_mm = ? AND d.pitch_mm = ?
+      ORDER BY c.sort_order, c.slug
+    `).all(...Object.keys(perforatedFamilies), category.id, design.slug, design.hole_shape,
+      design.angle_deg, design.hole_mm, design.pitch_mm);
+    return {
+      nearby: alternatives.map(row => {
+        const dimensions = [`${row.hole_mm} mm opening`, `${row.pitch_mm} mm pitch`, `${row.angle_deg}° layout`];
+        if (Number.isFinite(row.open_area_pct) && row.open_area_pct > 0 && row.open_area_pct <= 100) {
+          dimensions.push(`${row.open_area_pct}% open area`);
+        }
+        return { name: row.name, href: categoryPath + '/' + row.slug, detail: dimensions.join(' · ') };
+      }),
+      materials: exactPattern.map(row => ({
+        name: perforatedFamilies[row.category_slug],
+        href: '/products/' + row.category_slug + '/' + row.slug
+      }))
+    };
+  }
+
+  if (category.slug === 'anti-bird-net') {
+    const size = birdPanelSize(design);
+    if (!size) return null;
+    const rows = db.prepare('SELECT slug, name FROM designs WHERE deleted = 0 AND category_id = ?').all(category.id);
+    const panels = rows.map(row => ({ ...row, size: birdPanelSize(row) }))
+      .filter(row => row.size?.width === size.width);
+    const nearby = nearbySizes(panels, size.length, row => row.size.length)
+      .map(row => ({ name: row.name, href: categoryPath + '/' + row.slug }));
+    const roll = rows.find(row => row.name.startsWith(`Bird net ${size.width} ft × `) && row.name.endsWith(' ft roll'));
+    if (roll) nearby.push({ name: roll.name, href: categoryPath + '/' + roll.slug });
+    return { area: size.width * size.length, nearby };
+  }
+  return null;
+}
 
 app.get('/products/:categorySlug/:designSlug', (req, res) => {
   const category = db.prepare(
@@ -625,7 +750,12 @@ app.get('/products/:categorySlug/:designSlug', (req, res) => {
     'SELECT * FROM design_materials WHERE design_id = ? AND deleted = 0 ORDER BY sort_order ASC, name ASC'
   ).all(design.id);
 
-  let selected = materials.find(m => m.slug === req.query.material) || materials[0] || null;
+  const selected = materials.find(m => m.slug === req.query.material) || materials[0] || null;
+  const chainColours = ['green', 'blue', 'grey'];
+  const chainColour = category.slug === 'chain-link-mesh' && selected && selected.slug === 'pvc-coated'
+    ? (chainColours.includes(req.query.color) ? req.query.color : 'green') : null;
+  const birdDuty = category.slug === 'bird-spikes' && design.slug === 'polycarbonate-bird-spikes' && ['medium', 'heavy'].includes(req.query.duty)
+    ? req.query.duty : null;
 
   let images = db.prepare(
     'SELECT * FROM design_images WHERE design_id = ? ORDER BY is_cover DESC, sort_order ASC, id ASC'
@@ -635,8 +765,12 @@ app.get('/products/:categorySlug/:designSlug', (req, res) => {
   // Same design gallery for every material — do not swap photos when material changes.
   // Drop duplicate / identical-content files (same pattern under different names).
   const displayImages = dedupeImageRows(images);
+  const patternPreview = category.slug === 'laser-cut-panels' && !displayImages.length
+    ? laserPatternPreviews.get(design.slug) : null;
+  const formedPreview = category.slug === 'laser-cut-panels' && !displayImages.length
+    ? formedPanelPreviews.get(design.slug) : null;
 
-  const label = selected ? `${design.name} — ${selected.name}` : design.name;
+  const label = selected ? `${design.name} — ${selected.name}${chainColour ? ' — ' + chainColour : ''}${birdDuty ? ' — ' + birdDuty + ' duty' : ''}` : design.name;
   const tech = buildDesignTech(design, category);
   const materialInfo = selected ? (materialBySlug(selected.slug, category.slug) || selected) : null;
   const faqs = faqsForDesign(design);
@@ -650,15 +784,38 @@ app.get('/products/:categorySlug/:designSlug', (req, res) => {
   }
 
   res.locals.waText = `Hi Garg Industrial Mesh, I'm interested in ${label}. Please share price & availability.`;
-  const productTitle = buyingCopy[category.slug]?.[0] || category.name;
+  const buyingGuide = buyingCopy[category.slug];
+  const productTitle = buyingGuide?.title || category.name;
   const designSummary = [design.short_desc, materials.length ? 'Options: ' + materials.map(material => material.name).join(', ') : ''].filter(Boolean).join('. ');
+  const categoryPath = '/products/' + category.slug;
+  const canonicalPath = categoryPath + '/' + design.slug;
+  const redirectQuery = new URLSearchParams();
+  if (selected) redirectQuery.set('material', selected.slug);
+  if (chainColour) redirectQuery.set('color', chainColour);
+  if (birdDuty) redirectQuery.set('duty', birdDuty);
+  redirectQuery.set('sent', '1');
+  const quoteRedirect = canonicalPath + '?' + redirectQuery + '#product-quote';
+  res.locals.path = canonicalPath;
+  const base = res.locals.site.url;
+  const breadcrumbs = [...catalogTrail, { name: productTitle, href: categoryPath }, { name: design.name, href: canonicalPath }];
+  const extraLd = [catalogSchema('BreadcrumbList', base, breadcrumbs)];
+  const description = design.meta_description || designSummary || design.name;
+  if (category.slug !== 'laser-cut-panels') {
+    extraLd.push({
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: design.name, description, url: base + canonicalPath
+    });
+  }
   res.render('design', {
-    designSummary,
+    designSummary, buyingGuide, breadcrumbs, extraLd, quoteLabel: label, quoteRedirect,
+    pinError: req.query.pin_error === '1',
     title: design.meta_title || `${design.name} | ${productTitle} in Noida`,
-    meta_description: design.meta_description || [design.name, designSummary].filter(Boolean).join(". "),
+    meta_description: description,
     meta_keywords: design.meta_keywords,
-    category, design, materials, selected, images: displayImages,
+    category, design, materials, selected, images: displayImages, patternPreview, formedPreview, chainColour, birdDuty,
     tech, materialInfo, guideSections, faqs,
+    comparison: catalogComparison(category, design),
+    concertinaProject: category.slug === 'barbed-wire' && ['concertina-1-5', 'concertina-2-5'].includes(design.slug),
     page: 'product', sent: req.query.sent === '1'
   });
 });
@@ -670,6 +827,35 @@ app.get('/areas', (req, res) => {
     cities,
     localityGroups: groupedByCity(),
     page: 'areas'
+  });
+});
+
+app.get('/areas/:city/:product', (req, res) => {
+  const city = Object.hasOwn(localCities, req.params.city) ? localCities[req.params.city] : null;
+  const product = Object.hasOwn(localProducts, req.params.product) ? localProducts[req.params.product] : null;
+  if (!city || !product) return res.status(404).render('404', { title: 'Page Not Found' });
+  const category = db.prepare('SELECT * FROM categories WHERE slug = ? AND deleted = 0').get(product.category);
+  if (!category) return res.status(404).render('404', { title: 'Category Not Found' });
+  const designs = attachDesignCovers(db.prepare('SELECT * FROM designs WHERE category_id = ? AND deleted = 0 ORDER BY sort_order, name').all(category.id));
+  const materials = db.prepare('SELECT name FROM design_materials WHERE design_id = ? AND deleted = 0 ORDER BY sort_order, name');
+  designs.forEach((design) => { design.materials = materials.all(design.id); });
+  const localPath = `/areas/${req.params.city}/${req.params.product}`;
+  const base = res.locals.site.url;
+  const localities = city.localities.map(findSector).filter(Boolean);
+  const guide = product.guide ? findBlogPost(product.guide) : null;
+  const extraLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: base + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Areas served', item: base + '/areas' },
+    { '@type': 'ListItem', position: 3, name: city.name, item: base + '/areas/' + req.params.city },
+    { '@type': 'ListItem', position: 4, name: product.name, item: base + localPath }
+  ] }];
+  res.locals.waText = `Hi Garg Industrial Mesh, I need ${product.name} in ${city.name}. Please share a quote.`;
+  res.render('local-product', {
+    title: `${product.name} Supplier in ${city.label} | Garg Industrial Mesh`,
+    meta_description: `${product.name} for ${city.label}. Compare catalogue options and request a quote with delivery from Sector 9, Noida.`,
+    city, citySlug: req.params.city, product, productSlug: req.params.product,
+    category, designs, localPath, localities, guide, extraLd,
+    noindex: true, sent: req.query.sent === '1', pinError: req.query.pin_error === '1', page: 'area'
   });
 });
 
@@ -734,7 +920,7 @@ app.get('/areas/:city', (req, res) => {
     meta_description: `Construction net (3 m × 50 m, 50/75/90 GSM), chicken mesh and POP jali in ${city}, plus wire mesh and perforated sheet. Garg Industrial Mesh, Sector 9 Noida. Call 9910238277.`,
     city, cityData, categories, allCategoriesCount: allCategories.length,
     categoryGroups, selectedGroup, selectedGroupLabel,
-    localities, extraLd, page: 'area',
+    localities, extraLd, localProducts, localCities, page: 'area',
     sent: req.query.sent === '1',
     pinError: req.query.pin_error === '1'
   });
@@ -778,7 +964,7 @@ app.get('/sectors/:slug', (req, res) => {
 
 app.get('/about', (req, res) => {
   res.render('about', {
-    title: 'About Us — Trusted Mesh Manufacturer in Noida | Garg Industrial Mesh',
+    title: 'About Us | Wire Mesh Supplier in Noida | Garg Industrial Mesh',
     page: 'about',
     sent: req.query.sent === '1'
   });
@@ -925,7 +1111,13 @@ app.post('/enquiry', enquiryLimiter, (req, res) => {
   const pincode = typeof rawPincode === 'string'
     ? rawPincode.trim()
     : (rawPincode === undefined || rawPincode === null ? '' : String(rawPincode).trim());
-  const message = String(req.body.message || '').trim().slice(0, 2000);
+  const details = typeof req.body.specifications === 'string' ? req.body.specifications.trim().slice(0, 1000) : '';
+  const quantity = typeof req.body.quantity === 'string' ? req.body.quantity.trim().slice(0, 120) : '';
+  const message = [
+    details && 'Specifications: ' + details,
+    quantity && 'Quantity: ' + quantity,
+    String(req.body.message || '').trim().slice(0, 2000)
+  ].filter(Boolean).join('\n');
   if (pincode && !/^[0-9]{6}$/.test(pincode)) {
     return res.redirect(buildEnquiryPinErrorRedirect(redirectTo));
   }

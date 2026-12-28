@@ -1,6 +1,4 @@
-const { loadContent, guideFromContent, mat, sku, hub, NCR_FAQ } = require('./helpers');
-
-const content = loadContent('bird-spikes');
+const { mat, sku, hub, NCR_FAQ } = require('./helpers');
 
 const MAT_PC = mat('polycarbonate', 'Polycarbonate', 'UV polycarbonate', 'UV polycarbonate spikes for ledges, AC units and signage.', {
   sort_order: 1,
@@ -19,15 +17,25 @@ const MAT_NET = mat('nylon-net', 'UV Nylon Net', 'Anti-bird netting', 'UV-stabil
 });
 
 const MATERIALS = [MAT_PC, MAT_SS, MAT_NET];
+const birdFaqs = [
+  { q: 'How do I choose a bird spike strip?', a: 'Compare the polycarbonate and stainless wire options. Measure the ledge length and usable width, and mention the surface on your enquiry.' },
+  { q: 'Which polycarbonate options can I request?', a: 'Choose Medium Duty or Heavy Duty. Ask GARG to confirm the dimensions and availability of the selected option.' },
+  NCR_FAQ
+];
+const monkeyFaqs = [
+  { q: 'What type of monkey spike strip is listed?', a: 'The listing shows a clear polycarbonate strip. Use the original product photos to see the base and pin layout.' },
+  { q: 'What information do I need for a monkey spike quote?', a: 'Share the total run, surface width, mounting surface and number of strips or sites. Confirm fit and installation requirements for the location.' },
+  NCR_FAQ
+];
 
-function designBase(opts) {
+function designBase(opts, faqs = birdFaqs) {
   return {
     hole_shape: null,
     hole_mm: null,
     pitch_mm: null,
     angle_deg: null,
     open_area_pct: null,
-    faq: JSON.stringify((content.faqs || []).slice(0, 5)),
+    faq: JSON.stringify(faqs),
     featured: 1,
     spec_kind: 'spikes',
     ...opts
@@ -40,7 +48,7 @@ function buildBirdCategory() {
       slug: 'polycarbonate-bird-spikes',
       name: 'Polycarbonate Bird Spikes',
       short_desc: 'UV polycarbonate bird spike strips for ledges and AC units',
-      description: 'Polycarbonate bird spikes for humane deterrence on ledges, AC units, signage and parapets. From Garg Industrial Mesh, Sector 9 Noida.',
+      description: 'Polycarbonate bird spike strips for ledges, AC units, signage and parapets. Choose Medium Duty or Heavy Duty and confirm dimensions with Garg Industrial Mesh, Noida.',
       applications: 'Ledges, AC units, signage, parapets',
       meta_title: 'Polycarbonate Bird Spikes Noida | Garg Industrial Mesh',
       meta_description: 'Buy polycarbonate bird spikes in Noida — UV plastic strips for ledges and AC units. Quote 9910238277.',
@@ -52,7 +60,7 @@ function buildBirdCategory() {
       slug: 'ss-304-bird-spikes',
       name: 'SS 304 Bird Spikes',
       short_desc: 'Stainless steel 304 bird spikes for long outdoor life',
-      description: 'SS 304 bird spikes for durable outdoor bird control. Confirm run length and fixings on the RFQ. Supplied from Sector 9 Noida.',
+      description: 'SS 304 bird spike wires on a clear polycarbonate base. Confirm run length and fixings when requesting a quote from Garg Industrial Mesh, Noida.',
       applications: 'Outdoor ledges, rooftops, industrial sheds',
       meta_title: 'SS 304 Bird Spikes Noida | Garg Industrial Mesh',
       meta_description: 'Buy SS 304 bird spikes in Noida — long-life stainless spike strips. Quote 9910238277.',
@@ -66,17 +74,15 @@ function buildBirdCategory() {
     slug: 'bird-spikes',
     name: 'Bird Spikes',
     short_desc: 'Polycarbonate and SS 304 bird spike strips for ledges, AC units and rooftops.',
-    description: 'Bird spikes in polycarbonate and SS 304 from Garg Industrial Mesh, Sector 9 Noida — humane deterrence for ledges, AC units, signage and parapets across Delhi NCR.',
-    guide_sections: JSON.stringify(guideFromContent(content)),
+    description: 'Bird spike strips in polycarbonate and SS 304 from Garg Industrial Mesh, Noida. Compare the strip designs and select an option for your enquiry.',
+    guide_sections: JSON.stringify([{ title: 'Bird spike ordering questions', faqs: birdFaqs }]),
     meta_title: 'Bird Spikes Noida | Polycarbonate & SS 304 | Garg',
-    meta_description: content.meta_description || 'Bird spikes in polycarbonate and SS 304 from Noida. Quote 9910238277.',
+    meta_description: 'Compare polycarbonate bird spikes in Medium and Heavy Duty and SS 304 wire spike strips from Garg Industrial Mesh, Noida.',
     meta_keywords: 'bird spikes noida, polycarbonate bird spikes, ss 304 bird spikes',
     sort_order: 8,
     featured: 1,
     group: 'animal',
     designs,
-    cover_image: content.images.find((i) => /hero/i.test(i)) || content.images[0],
-    content_folder: content.folder,
     materials_catalog: [MAT_PC, MAT_SS]
   };
 }
@@ -94,29 +100,15 @@ function buildMonkeyCategory() {
       meta_keywords: 'monkey spikes noida, polycarbonate monkey spikes',
       sort_order: 1,
       materials: [{ ...MAT_PC }]
-    })
+    }, monkeyFaqs)
   ];
 
   return {
     slug: 'monkey-spikes',
     name: 'Monkey Spikes',
     short_desc: 'Polycarbonate monkey deterrent spikes for balconies, walls and rooftops.',
-    description: 'Monkey spikes in polycarbonate from Garg Industrial Mesh, Sector 9 Noida — heavy-duty deterrence for residential and commercial sites across Delhi NCR.',
-    guide_sections: JSON.stringify([
-      {
-        id: 'what',
-        title: 'What are monkey spikes?',
-        body: 'Monkey spikes are denser / heavier deterrent strips than light bird spikes — used on balconies, compound walls and rooftops where monkeys are a problem. We stock polycarbonate monkey spikes from Sector 9, Noida.'
-      },
-      {
-        id: 'faq',
-        title: 'Frequently asked questions',
-        body: 'Common questions for monkey spike orders.',
-        faqs: (content.faqs || []).filter((f) => /monkey/i.test(f.q + f.a)).slice(0, 5).concat(
-          (content.faqs || []).slice(0, 3)
-        ).slice(0, 5)
-      }
-    ]),
+    description: 'Clear polycarbonate monkey spike strips from Garg Industrial Mesh, Noida. Share the intended surface and total length for a quote.',
+    guide_sections: JSON.stringify([{ title: 'Monkey spike ordering questions', faqs: monkeyFaqs }]),
     meta_title: 'Monkey Spikes Noida | Polycarbonate | Garg',
     meta_description: 'Monkey spikes (polycarbonate) supplier in Noida. Quote 9910238277.',
     meta_keywords: 'monkey spikes noida, monkey deterrent spikes',
@@ -124,8 +116,6 @@ function buildMonkeyCategory() {
     featured: 1,
     group: 'animal',
     designs,
-    cover_image: content.images.find((i) => /hero/i.test(i)) || content.images[0],
-    content_folder: content.folder,
     materials_catalog: [MAT_PC]
   };
 }
@@ -195,8 +185,6 @@ function buildNetCategory() {
     sort_order: 10,
     group: 'animal',
     designs,
-    cover_image: content.images.find((i) => /hero/i.test(i)) || content.images[0],
-    content_folder: content.folder,
     materials: BIRD_COLOURS,
     guide: [
       {

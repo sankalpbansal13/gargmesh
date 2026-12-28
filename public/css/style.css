@@ -718,6 +718,8 @@ html[data-theme="light"] .theme-toggle-drawer .theme-ico-moon { display: inline-
 .slider-track { display: flex; transition: transform 0.35s var(--ease); }
 .slider-slide { min-width: 100%; aspect-ratio: 1; }
 .slider-slide img { width: 100%; height: 100%; object-fit: cover; }
+.wiz-preview .product-photo-frame .slider-slide img,
+.wiz-card-media.product-photo-frame img { object-fit: contain; }
 .slider-btn {
   position: absolute; top: 50%; transform: translateY(-50%);
   width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
@@ -739,6 +741,16 @@ html[data-theme="light"] .theme-toggle-drawer .theme-ico-moon { display: inline-
 }
 .pd-thumb.active { border-color: var(--amber); }
 .pd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bird-spike-thumbs .pd-thumb {
+  flex-basis: 96px;
+  width: 96px;
+  height: auto;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.bird-spike-thumbs .pd-thumb img { display: block; height: 64px; object-fit: contain; }
+.bird-spike-thumbs .pd-thumb span { display: block; padding: 0.35rem 0.2rem; }
 .pd-info h1 { margin: 0.25rem 0 0.5rem; }
 .pd-short { margin-bottom: 0.75rem; }
 .pd-info .pc-price, .pd-price { font-size: 1.15rem; color: var(--text); font-weight: 700; margin: 0.75rem 0; }
@@ -1549,4 +1561,80 @@ html:not(.js-anim) .reveal-stagger > * { opacity: 1; transform: none; }
   }
   .quote-form input, .quote-form textarea { font-size: max(16px, 1em); }
   .pagination .page-links { flex-wrap: wrap; }
+}
+
+.wiz-card.wiz-card-recommended {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--amber) 15%, var(--bg-elev)), var(--bg-elev) 70%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--amber) 16%, transparent);
+}
+
+/* Instant catalogue search */
+.catalog-search {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  max-width: 520px;
+}
+.catalog-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 0.95rem);
+}
+.catalog-search-input:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+.catalog-search-clear {
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.catalog-search-status { margin-top: 0.45rem; }
+
+/* Mobile jump-to-quote link on design pages */
+.wiz-jump-quote { display: none; margin-top: 0.75rem; }
+@media (max-width: 899px) {
+  .wiz-jump-quote { display: inline-flex; }
+}
+
+/* Expanded mesh SWD/LWD visual guide */
+.expanded-diagram-wrap {
+  margin-top: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  overflow-x: auto;
+}
+.expanded-diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

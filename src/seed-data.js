@@ -92,7 +92,7 @@ const MATERIALS = [
     best_for: 'EMI/RFI vent panels, architectural cladding, filters, HVAC where conductivity or copper look matters.',
     standards: 'ASTM B152 / B152M for the blank copper sheet. Pattern geometry is separate — from our stock table or your CAD.',
     temper_note: 'Soft / O60 wraps and forms; half-hard / hard holds flatter panels. ASTM B601 temper codes preferred (O60, H01, H02, H04…).',
-    detail: 'Do not order “just copper” — name the UNS grade. C11000 (ETP) is the usual high-conductivity commercial default (~100% IACS annealed). C12200 (DHP) when brazing/welding is heavy. C10200/C10100 when oxygen-free is required (write the number, not only “OFHC”). Mill certs cover the blank; hole geometry is our punch work.'
+    detail: 'Name the UNS grade if specified. C11000 (ETP), C12200 (DHP) and oxygen-free grades are distinct. Confirm grade availability and documentation for the blank, and specify the perforation geometry separately.'
   },
   {
     slug: 'brass',
@@ -121,7 +121,7 @@ const GUIDE_SECTIONS = [
       'Finished sheet size (width × length; note long-edge / feed if it matters)',
       'Pattern: stock code (e.g. Perforated 02) or hole + pitch + orientation',
       'Open area target on perforated field — or “confirm from pattern”',
-      'Blank edge 0–100 mm custom (equal or per side); wider on request',
+      'Blank edge margins (equal or unequal per drawing — confirm what can be supplied)',
       'Finish, quantity, packing, and one-sentence end use',
       'Attach PDF/DWG for custom patterns, cutouts or unequal margins'
     ]
@@ -142,7 +142,7 @@ const GUIDE_SECTIONS = [
     title: 'Blank edge / unperforated border',
     body: 'The blank edge is the solid strip where you clamp, weld, hem, gasket or hide fasteners. Pattern stops inside this margin. Finished cut size should include the blank edge — say so if your drawing shows overall size vs perforated field only.',
     bullets: [
-      '0–100 mm customised on our floor (equal all sides or unequal per drawing)',
+      'Specify equal or unequal margins on the drawing and confirm what can be supplied',
       'Above 100 mm available on request — confirm sheet size and press setup',
       'Small margins can leave incomplete (breakout) holes at the trim — say if that is OK',
       'Unequal top/bottom/left/right needs a sketch'
@@ -175,7 +175,7 @@ const GUIDE_SECTIONS = [
   {
     id: 'applications',
     title: 'Where this pattern is used',
-    body: 'Same press, different jobs. One sentence of end use steers grade, temper, thickness, blank edge, burr side and what “good enough” means.',
+    body: 'Share the end use so the quote can account for grade, temper, thickness, blank edges and the required burr side.',
     bullets: [
       'Machine guards & site safety — strength, visibility, durable edges',
       'HVAC grilles & ventilation — OA% drives pressure drop; state field vs full-panel OA',
@@ -271,30 +271,25 @@ function buildDesignTech(design, category) {
     };
   }
   if (catSlug === 'expanded-mesh') {
-    const swd = hole;
-    const lwd = pitch;
-    const strand = oa;
-    const hasSpecs = swd && lwd && strand;
+    const swd = design.hole_mm;
+    const lwd = design.pitch_mm;
+    const strand = design.open_area_pct;
+    const hasDims = swd != null && lwd != null && strand != null;
     return {
       kind: 'expanded',
       family: 'Expanded diamond',
-      holeLabel: hasSpecs ? `SWD ${swd} mm` : design.name,
-      bridge_mm: strand || null,
+      holeLabel: design.name,
+      bridge_mm: null,
       orientation: 'SWD = short way of diamond; LWD = long way; strand = metal strand width.',
       maxThicknessTip: 'State thickness, sheet size, material (MS / aluminium / SS) and quantity on the RFQ.',
       oa_note: design.short_desc || '',
       plain: design.description || design.short_desc || design.name,
-      rows: hasSpecs
-        ? [
-          { dt: 'SWD', dd: `${swd} mm` },
-          { dt: 'LWD', dd: `${lwd} mm` },
-          { dt: 'Strand width', dd: `${strand} mm` },
-          { dt: 'Pattern', dd: 'Expanded diamond' }
-        ]
-        : [
-          { dt: 'SWD / LWD / Strand', dd: 'Confirm on RFQ' },
-          { dt: 'Pattern', dd: 'Expanded diamond' }
-        ]
+      rows: [
+        { dt: 'SWD', dd: swd != null ? `${swd} mm` : 'Confirm on RFQ' },
+        { dt: 'LWD', dd: lwd != null ? `${lwd} mm` : 'Confirm on RFQ' },
+        { dt: 'Strand width', dd: strand != null ? `${strand} mm` : 'Confirm on RFQ' },
+        { dt: 'Pattern', dd: hasDims ? 'Expanded diamond (confirm thickness)' : 'Expanded diamond' }
+      ]
     };
   }
   if (catSlug === 'chain-link-mesh') {
@@ -304,16 +299,16 @@ function buildDesignTech(design, category) {
       holeLabel: hole === 50 ? '2″ clear' : hole === 75 ? '3″ clear' : hole === 100 ? '4″ clear' : (hole ? `${hole} mm clear` : 'Box opening'),
       bridge_mm: null,
       orientation: 'Box = clear inside opening of the diamond, not centre-to-centre.',
-      maxThicknessTip: 'Heights 3 to 12 ft including 3.5 and 4.5 · wire 2.5 / 3 / 4 mm · 50 ft rolls. GI or PVC powder coated.',
+      maxThicknessTip: 'Confirm the PVC-coated opening, wire diameter and roll dimensions with your enquiry.',
       oa_note: design.short_desc || '',
       plain: design.description || design.short_desc,
       rows: [
-        { dt: 'Box (clear)', dd: hole === 50 ? '2″ (50 mm)' : hole === 75 ? '3″ (75 mm)' : hole === 100 ? '4″ (100 mm)' : (hole ? `${hole} mm` : '—') },
-        { dt: 'Heights', dd: '3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12 ft' },
-        { dt: 'Wire', dd: '2.5 / 3 / 4 mm' },
-        { dt: 'Roll', dd: '50 ft' },
-        { dt: 'Material', dd: 'GI or PVC powder coated' },
-        { dt: 'PVC colours', dd: 'Dark green, light green, black, blue, grey. Others on request.' }
+        { dt: 'GI box (clear)', dd: hole === 50 ? '2″ (50 mm)' : hole === 75 ? '3″ (75 mm)' : hole === 100 ? '4″ (100 mm)' : (hole ? `${hole} mm` : '—') },
+        { dt: 'GI heights', dd: '3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12 ft' },
+        { dt: 'GI wire', dd: '2.5 / 3 / 4 mm' },
+        { dt: 'GI roll', dd: '50 ft' },
+        { dt: 'Material', dd: 'GI or PVC-coated wire' },
+        { dt: 'PVC colours', dd: 'Green, blue and grey. Confirm availability and specifications.' }
       ]
     };
   }
@@ -405,6 +400,7 @@ function buildDesignTech(design, category) {
     catSlug === 'pop-plaster-jali' ||
     catSlug === 'fiber-mesh' ||
     catSlug === 'binding-wire' ||
+    catSlug === 'laser-cut-panels' ||
     catSlug === 'construction-net' ||
     catSlug === 'chicken-mesh'
   ) {
@@ -526,7 +522,7 @@ function faqsForDesign(design) {
     },
     {
       q: `What blank edge can I order?`,
-      a: 'Custom blank (unperforated) edges 0–100 mm are standard — equal all sides or unequal per drawing. Wider margins available on request.'
+      a: 'Specify equal or unequal blank (unperforated) margins on your drawing and confirm what can be supplied.'
     },
     {
       q: 'Do you deliver perforated sheets in Delhi NCR?',
@@ -545,7 +541,8 @@ function buildPerforatedDesigns(materials, opts) {
   const matDesc = opts.materialsDesc;
   return PERFORATED_DESIGNS.map((d) => {
     const slug = designSlug(d.n);
-    const name = designName(d.n);
+    const pattern = designName(d.n);
+    const name = opts.familyName ? `${opts.familyName} ${pattern.replace(/^Perforated\s+/, '')}` : pattern;
     const holeLabel = d.hole_shape === 'Round' ? `Ø${d.hole_mm}` : `${d.hole_mm}`;
     const short = `${d.hole_shape} ${d.angle_deg}° · ${holeLabel} / pitch ${d.pitch_mm} · OA ${d.open_area_pct}%`;
     return {
@@ -557,11 +554,11 @@ function buildPerforatedDesigns(materials, opts) {
       angle_deg: d.angle_deg,
       open_area_pct: d.open_area_pct,
       short_desc: short,
-      description: `${name} is a stock ${d.hole_shape.toLowerCase()} perforation pattern punched to ${d.hole_mm} mm hole size on ${d.pitch_mm} mm pitch at ${d.angle_deg}° (${d.open_area_pct}% open area). Available in ${matDesc} from our Noida factory.`,
+      description: `${name} is a ${d.hole_shape.toLowerCase()} perforation pattern with ${d.hole_mm} mm holes on ${d.pitch_mm} mm pitch at ${d.angle_deg}° (${d.open_area_pct}% open area across the perforated field). Enquire for ${matDesc} through Garg Industrial Mesh, Sector 9, Noida.`,
       applications: opts.applications || 'Guards, HVAC, Facade, Speakers, Filtration, EMI vents, Decorative screens',
       faq: buildDesignFaq(d, matLabel),
-      meta_title: `${name} Perforated Sheet (${d.hole_shape} ${d.hole_mm}/${d.pitch_mm}) Noida | Garg`,
-      meta_description: `Buy ${name} perforated sheet in Noida — ${d.hole_shape.toLowerCase()} ${d.hole_mm} mm, pitch ${d.pitch_mm} mm, ${d.angle_deg}°, OA ${d.open_area_pct}%. ${matMeta}. Quote: 9910238277.`,
+      meta_title: `${name} | ${d.hole_shape} ${d.hole_mm} mm | GARG`,
+      meta_description: `${name} with ${d.hole_shape.toLowerCase()} ${d.hole_mm} mm holes, ${d.pitch_mm} mm pitch and ${d.open_area_pct}% open area. ${matMeta}. Request a quote in Noida.`,
       meta_keywords: `perforated sheet, ${name.toLowerCase()}, ${d.hole_shape.toLowerCase()} perforated, perforated sheet noida`,
       sort_order: d.n,
       featured: d.n <= 6 ? 1 : 0,
@@ -581,12 +578,13 @@ function buildCatalog() {
     description: 'CNC-punched perforated metal sheets in MS, GI, SS and aluminium from Garg Industrial Mesh, Sector 9 Noida. Choose a stock pattern (Perforated 01–29), then select material. Custom hole, pitch, open area and blank margins on request.',
     guide_sections: JSON.stringify(GUIDE_SECTIONS),
     meta_title: 'Perforated Sheet MS GI SS Aluminium Noida | Garg',
-    meta_description: 'Perforated sheet manufacturer in Noida — 29 stock patterns in MS/GI/SS/aluminium. Custom hole, pitch, open area & blank edge. Call 9910238277.',
+    meta_description: 'Perforated sheet supplier in Noida with 29 patterns in MS, GI, stainless steel and aluminium. Compare hole size, pitch and solid margins.',
     meta_keywords: 'perforated sheet noida, ms perforated sheet, gi perforated, ss perforated sheet, aluminium perforated',
     sort_order: 1,
     featured: 1,
     group: CATEGORY_GROUPS.sheet,
     designs: buildPerforatedDesigns(bySlug(['mild-steel', 'gi', 'stainless-steel', 'aluminium']), {
+      familyName: 'Perforated Metal Sheet',
       materialsLabel: 'Mild Steel, GI, Stainless Steel (304/316) and Aluminium',
       materialsMeta: 'MS, GI, SS, Alu',
       materialsDesc: 'MS, GI, SS and aluminium'
@@ -600,12 +598,13 @@ function buildCatalog() {
     description: 'CNC-punched copper perforated sheets from Garg Industrial Mesh, Sector 9 Noida. Same 29 stock patterns (Perforated 01–29) in copper grades. Custom blank edges and sheet sizes on request.',
     guide_sections: JSON.stringify(GUIDE_SECTIONS),
     meta_title: 'Copper Perforated Sheet Noida | Garg Industrial Mesh',
-    meta_description: 'Copper perforated sheet manufacturer in Noida — 29 stock patterns. Custom hole, pitch, open area & blank edge. Call 9910238277.',
+    meta_description: 'Compare copper perforated sheet patterns and request a quote from Garg Industrial Mesh in Noida.',
     meta_keywords: 'copper perforated sheet noida, copper perforated sheet, EMI perforated copper',
     sort_order: 2,
     featured: 1,
     group: CATEGORY_GROUPS.sheet,
     designs: buildPerforatedDesigns(bySlug(['copper']), {
+      familyName: 'Copper Perforated Sheet',
       materialsLabel: 'Copper (e.g. C11000 ETP)',
       materialsMeta: 'Copper',
       materialsDesc: 'copper',
@@ -620,12 +619,13 @@ function buildCatalog() {
     description: 'CNC-punched brass perforated sheets from Garg Industrial Mesh, Sector 9 Noida. Same 29 stock patterns (Perforated 01–29) in brass. Custom blank edges and sheet sizes on request.',
     guide_sections: JSON.stringify(GUIDE_SECTIONS),
     meta_title: 'Brass Perforated Sheet Noida | Garg Industrial Mesh',
-    meta_description: 'Brass perforated sheet manufacturer in Noida — 29 stock patterns. Custom hole, pitch, open area & blank edge. Call 9910238277.',
+    meta_description: 'Compare brass perforated sheet patterns for grilles and panels. Request a quote from Garg Industrial Mesh in Noida.',
     meta_keywords: 'brass perforated sheet noida, brass perforated sheet, decorative brass perforated',
     sort_order: 3,
     featured: 1,
     group: CATEGORY_GROUPS.sheet,
     designs: buildPerforatedDesigns(bySlug(['brass']), {
+      familyName: 'Brass Perforated Sheet',
       materialsLabel: 'Brass (e.g. C26000 cartridge)',
       materialsMeta: 'Brass',
       materialsDesc: 'brass',

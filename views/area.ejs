@@ -36,6 +36,10 @@
   </div>
 </section>
 
+<% if (Object.hasOwn(localCities, cityData.slug)) { %>
+<section class="section"><div class="container narrow"><h2>Product guides for <%= city %></h2><ul><% Object.entries(localProducts).forEach(function(entry) { if (allCategoriesCount && categories.some(function(c) { return c.slug === entry[1].category; })) { %><li><a href="/areas/<%= cityData.slug %>/<%= entry[0] %>"><%= entry[1].name %> in <%= city %></a></li><% } }); %></ul></div></section>
+<% } %>
+
 <section class="section alt"<% if (isGurugram) { %> id="gurugram-products"<% } %>>
   <div class="container">
     <div class="section-head reveal">
@@ -125,10 +129,10 @@
       <h2>Why Buy from Us in <%= city %>?</h2>
     </div>
     <div class="why-grid reveal-stagger">
-      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'truck', size:26}) %></span><h3>Local Delivery</h3><p>Fast delivery across <%= city %> and nearby sectors.</p></div>
-      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'tag', size:26}) %></span><h3>Wholesale Prices</h3><p>Direct manufacturer rates for bulk project orders.</p></div>
-      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'phone', size:26}) %></span><h3>Quick Response</h3><p>Call or WhatsApp 9910238277 for instant quotes.</p></div>
-      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'shield-check', size:26}) %></span><h3>Genuine Grades</h3><p>SS 201/304, GI, MS — quality you can verify.</p></div>
+      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'truck', size:26}) %></span><h3>Supply from Noida</h3><p>Dispatched from Sector 9, Noida — confirm freight and timing for <%= city %>.</p></div>
+      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'tag', size:26}) %></span><h3>Wholesale &amp; Project Quotes</h3><p>Share dimensions and quantity for bulk pricing. GST invoices are available for orders.</p></div>
+      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'phone', size:26}) %></span><h3>Direct Enquiry</h3><p>Call or WhatsApp 9910238277 to confirm availability and pricing.</p></div>
+      <div class="why-item"><span class="why-ico"><%- include('partials/_icon', {name:'shield-check', size:26}) %></span><h3>Clear Specifications</h3><p>Confirm grade, opening, wire diameter and dimensions on your quote.</p></div>
     </div>
   </div>
 </section>
@@ -155,7 +159,7 @@
     <div class="final-text reveal">
       <span class="eyebrow">Get started</span>
       <h2>Need mesh in <%= city %>?</h2>
-      <p>Get a free quote with price &amp; availability within minutes.</p>
+      <p>Share your specifications to confirm availability, freight and pricing.</p>
       <div class="final-contact">
         <a href="tel:<%= site.phone %>" class="btn btn-amber" data-ga="call"><%- include('partials/_icon', {name:'phone', size:18}) %> Call <%= site.phone %></a>
         <a href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent('Hi Garg Industrial Mesh, I need wire mesh in '+city+'. Please share price & availability.') %>" class="btn btn-ghost" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:16}) %> WhatsApp</a>
