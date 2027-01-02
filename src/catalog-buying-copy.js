@@ -165,7 +165,7 @@ module.exports = {
     ['pvc-plastic-jali', 'fiber-mesh']
   ),
   'chicken-mesh': guide(
-    'Hexagonal Chicken Wire Mesh',
+    'Hexagonal Chicken Mesh (Murga Jali)',
     'View GI chicken mesh, also called murga jali, for poultry enclosures and screening.',
     'Check the clear hexagonal opening, wire diameter and roll width. Send the enclosure dimensions or a sample if matching an existing roll.',
     'Hexagonal opening, wire diameter, roll width and length, coverage',

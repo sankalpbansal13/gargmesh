@@ -18,6 +18,10 @@
       <h1><%= post.title %></h1>
       <p class="post-excerpt"><%= post.excerpt %></p>
 
+      <% if (profile?.showProductNearIntro && profile.product) { %>
+      <p><a class="btn btn-ghost" href="/products/<%= profile.product %>"><%= profile.label %></a></p>
+      <% } %>
+
       <% if (post.tldr && post.tldr.length) { %>
       <div class="post-tldr">
         <span class="eyebrow">Key takeaways</span>

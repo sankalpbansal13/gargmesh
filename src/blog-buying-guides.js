@@ -1,4 +1,16 @@
 ﻿const profiles = {
+  'chicken-mesh-murga-jali-hexagonal': {
+    product: 'chicken-mesh', label: 'Browse GI chicken mesh (murga jali)', showProductNearIntro: true,
+    extraProduct: 'pop-plaster-jali', extraLabel: 'Compare square POP plaster jali',
+    fields: ['Hexagonal opening if known', 'Roll width and length', 'Quantity', 'Delivery PIN code'],
+    related: ['pvc-plastic-jali-virgin-rp-mosquito-net']
+  },
+  'pvc-plastic-jali-virgin-rp-mosquito-net': {
+    product: 'pvc-plastic-jali', label: 'Browse PVC plastic jali designs', showProductNearIntro: true,
+    extraProduct: 'chain-link-mesh', extraLabel: 'Compare PVC-coated steel chain link',
+    fields: ['Mesh type or application', 'Opening, roll size and colour', 'Quantity', 'Delivery PIN code'],
+    related: ['door-machhar-jali-14x14-widths', 'chicken-mesh-murga-jali-hexagonal']
+  },
   'chain-link-fence-cost-per-sqft-noida-2026': {
     product: 'chain-link-mesh', label: 'Chain link mesh', project: 'chain-link-orders',
     fields: ['Fence height and total length', 'Clear opening and wire diameter', 'Finish or required make', 'Delivery PIN code'],
