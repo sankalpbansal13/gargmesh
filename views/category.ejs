@@ -172,14 +172,19 @@
     </section>
     <% } %>
     <% const localEntry = Object.entries(localProducts).find(function(entry) { return entry[1].category === category.slug; }); %>
-    <% if (localEntry && localEntry[1].cities) { %>
-    <section class="wiz-detail">
-      <h2>Project delivery to Gurgaon and Gurugram</h2>
-      <p><a class="area-link" href="/areas/gurugram/3d-fence">3D fence panel and mounting kit supply in Gurgaon, Gurugram and Manesar</a></p>
+    <section class="wiz-detail" aria-labelledby="delivery-areas-title">
+      <h2 id="delivery-areas-title">Pickup and delivery</h2>
+      <p>Collect from Sector 9, Noida or share your delivery PIN and order quantity for a freight and dispatch estimate.</p>
+      <div class="areas-row">
+        <% priorityDeliveryCities.forEach(function(city) { %>
+        <a class="area-link" href="/areas/<%= city.slug %>#delivery-details"><%= city.name %></a>
+        <% }); %>
+        <a class="area-link" href="/areas">All delivery areas</a>
+      </div>
+      <% if (localEntry && localEntry[1].indexable && localEntry[1].cities?.includes('gurugram')) { %>
+      <p><a href="/areas/gurugram/<%= localEntry[0] %>">Ordering <%= localEntry[1].name %> for Gurgaon or Manesar</a></p>
+      <% } %>
     </section>
-    <% } else if (localEntry) { %>
-    <section class="wiz-detail"><h2>Delivery by city</h2><p>Explore ordering and delivery information for <a href="/areas/delhi/<%= localEntry[0] %>">Delhi</a> and <a href="/areas/gurugram/<%= localEntry[0] %>">Gurugram</a>.</p></section>
-    <% } %>
 
     <% if (typeof guideSections !== 'undefined' && guideSections && guideSections.length) {
       const tableFirst = guideSections.filter(function(s){ return s.tables && s.tables.length; });

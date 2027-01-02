@@ -524,6 +524,13 @@ const catalogTrail = [
   { name: 'Products', href: '/products' }
 ];
 
+const priorityDeliveryCities = [
+  { slug: 'noida', name: 'Noida', description: 'Visit our Sector 9 shop or request a local delivery quote for mesh, perforated sheets or fencing.' },
+  { slug: 'greater-noida', name: 'Greater Noida', description: 'Browse mesh, fencing and sheets for factory and construction orders. Include your site PIN and required delivery date.' },
+  { slug: 'delhi', name: 'Delhi', description: 'Request supply of mesh, perforated sheets or fencing to your Delhi workshop, property or project. Include the receiving address and unloading requirements.' },
+  { slug: 'gurugram', name: 'Gurugram (Gurgaon)', description: 'Explore mesh, perforated sheets and fencing for Gurgaon and Manesar. Include your site PIN and any delivery access restrictions.' }
+];
+
 app.get('/', (req, res) => {
   const categories = enrichCategories(db.prepare(
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY featured DESC, sort_order ASC, name ASC'
@@ -535,7 +542,7 @@ app.get('/', (req, res) => {
   res.render('home', {
     title: 'Wire Mesh, Perforated Sheets & Fencing Supplier | Garg Noida',
     meta_description: 'Compare industrial wire mesh, perforated metal sheets and fencing from Garg Industrial Mesh in Sector 9, Noida. Request a wholesale quote for delivery across Delhi NCR.',
-    products: featuredTypes, featured: featuredTypes, categories, page: 'home',
+    priorityDeliveryCities, products: featuredTypes, featured: featuredTypes, categories, page: 'home',
     sent: req.query.sent === '1'
   });
 });
@@ -670,10 +677,10 @@ app.get('/products/:categorySlug', (req, res) => {
   });
   res.render('category', {
     productTitle, buyingIntro, buyingGuide, relatedCategories, breadcrumbs, extraLd,
-    title: buyingGuide?.metaTitle || (buyingGuide ? `${productTitle} in Noida | GARG` : (category.meta_title || productTitle)),
+    title: buyingGuide?.metaTitle || (buyingGuide ? `${productTitle} in Delhi NCR | GARG` : (category.meta_title || productTitle)),
     meta_description: buyingGuide?.metaDescription || (buyingGuide ? `${buyingIntro} Request a quote from Garg Industrial Mesh in Noida.` : (category.meta_description || buyingIntro)),
     meta_keywords: category.meta_keywords,
-    category, designs, shape, guideSections, localProducts, localCities, page: 'products'
+    category, designs, shape, guideSections, localProducts, priorityDeliveryCities, page: 'products'
   });
 });
 
@@ -949,13 +956,16 @@ app.get('/areas/:city', (req, res) => {
     "url":res.locals.site.url,"areaServed":city,
     "openingHours":"Mo-Sa 09:30-19:30","priceRange":"₹₹"
   };
+  const deliveryCity = priorityDeliveryCities.find(area => area.slug === cityData.slug);
+  const searchCity = deliveryCity?.name || city;
+  const areaHeading = `Wire Mesh, Perforated Sheets & Fencing Supplier in ${searchCity}`;
   const faqLd = cityData.faq.length ? {"@context":"https://schema.org","@type":"FAQPage","mainEntity":cityData.faq.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))} : null;
   const extraLd = faqLd ? [breadcrumb, localBusiness, faqLd] : [breadcrumb, localBusiness];
   res.locals.waText = `Hi Garg Industrial Mesh, I need wire mesh in ${city}. Please share price & availability.`;
   res.render('area', {
-    title: `Wire Mesh & Perforated Sheet Supplier in ${city} | Garg Industrial Mesh`,
-    meta_description: `Construction net (3 m × 50 m, 50/75/90 GSM), chicken mesh and POP jali in ${city}, plus wire mesh and perforated sheet. Garg Industrial Mesh, Sector 9 Noida. Call 9910238277.`,
-    city, cityData, categories, allCategoriesCount: allCategories.length,
+    title: `${areaHeading} | GARG`,
+    meta_description: deliveryCity?.description || `Browse wire mesh, perforated sheets, fencing and netting for delivery to ${city}. Request a quote from Garg Industrial Mesh in Sector 9, Noida.`,
+    city, cityData, areaHeading, categories, allCategoriesCount: allCategories.length,
     categoryGroups, selectedGroup, selectedGroupLabel,
     localities, extraLd, localProducts, localCities, page: 'area',
     sent: req.query.sent === '1',

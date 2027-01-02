@@ -4,7 +4,7 @@
   const activeGroup = (typeof selectedGroup !== 'undefined' && selectedGroup) ? selectedGroup : 'all';
   const activeGroupLabel = (typeof selectedGroupLabel !== 'undefined' && selectedGroupLabel) ? selectedGroupLabel : '';
   const totalCats = (typeof allCategoriesCount !== 'undefined' && typeof allCategoriesCount === 'number') ? allCategoriesCount : categories.length;
-  const showPinError = isGurugram && typeof pinError !== 'undefined' && pinError;
+  const showPinError = typeof pinError !== 'undefined' && pinError;
 %>
 <%- include('partials/_head', { meta_description: meta_description, extraLd: extraLd }) %>
 <%- include('partials/_header') %>
@@ -21,7 +21,7 @@
     <div class="page-head-row">
       <div class="page-head-copy">
         <span class="eyebrow">Serving <%= city %></span>
-        <h1>Wire Mesh &amp; Perforated Sheet Supplier in <%= city %></h1>
+        <h1><%= areaHeading %></h1>
         <p><%= cityData.intro %></p>
       </div>
       <div class="page-head-cta">
@@ -30,7 +30,7 @@
     </div>
     <% } else { %>
     <span class="eyebrow">Serving <%= city %></span>
-    <h1>Wire Mesh &amp; Perforated Sheet Supplier in <%= city %></h1>
+    <h1><%= areaHeading %></h1>
     <p><%= cityData.intro %></p>
     <% } %>
   </div>
@@ -43,8 +43,8 @@
 <section class="section alt"<% if (isGurugram) { %> id="gurugram-products"<% } %>>
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">In stock</span>
-      <h2>Products Available in <%= city %></h2>
+      <h2>Products we supply to <%= city %></h2>
+      <p class="section-sub">Check sizes and materials, then ask for availability and a delivery quote.</p>
     </div>
     <% if (isGurugram && catGroups.length) { %>
     <nav class="filter-chips area-cat-filters" aria-label="Filter Gurugram product categories" data-area-cat-filters data-target-grid="gurugram-product-grid" data-status-id="gurugram-filter-status">
@@ -60,7 +60,7 @@
       <a href="/products/<%= c.slug %>" class="wiz-card reveal"<% if (isGurugram && c.group) { %> data-group="<%= c.group %>"<% } %>>
         <div class="wiz-card-media">
           <% if (c.image) { %>
-            <img src="<%= c.image %>" alt="<%= c.name %> in <%= city %>" width="480" height="360" loading="lazy">
+            <img src="<%= c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy">
           <% } else { %>
             <span class="wiz-card-fallback"><%= c.name %></span>
           <% } %>
@@ -87,7 +87,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="delivery-details">
   <div class="container narrow">
     <div class="section-head reveal" style="text-align:left;margin:0 0 var(--sp-5)">
       <span class="eyebrow">Coverage in <%= city %></span>
@@ -98,6 +98,7 @@
     <p><%= cityData.landmarks %></p>
     <h3 class="post-h2" style="margin-top:var(--sp-5)">Delivery in <%= city %></h3>
     <p><%= cityData.delivery %></p>
+    <p><a href="#area-quote-form" class="btn btn-amber" data-ga="quote">Request a delivery quote</a></p>
   </div>
 </section>
 
@@ -165,21 +166,19 @@
         <a href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent('Hi Garg Industrial Mesh, I need wire mesh in '+city+'. Please share price & availability.') %>" class="btn btn-ghost" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:16}) %> WhatsApp</a>
       </div>
     </div>
-    <form class="quote-form reveal"<% if (isGurugram) { %> id="area-quote-form"<% } %> action="/enquiry" method="POST">
-      <input type="hidden" name="redirect" value="/areas/<%= cityData.slug %>?sent=1">
+    <form class="quote-form reveal" id="area-quote-form" action="/enquiry" method="POST">
+      <input type="hidden" name="redirect" value="/areas/<%= cityData.slug %>?sent=1#area-quote-form">
       <input type="hidden" name="product" value="Enquiry from <%= city %> page">
       <%- include('partials/_enquiry_guard', { hpId: 'area' }) %>
       <span class="eyebrow">Request quote</span>
       <h3>Send your requirement</h3>
       <label>Name<input type="text" name="name" required autocomplete="name"></label>
       <label>Phone<input type="tel" name="phone" required inputmode="tel" autocomplete="tel"></label>
-      <% if (isGurugram) { %>
       <label for="area-pincode">Delivery PIN code (optional)
         <input type="text" id="area-pincode" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN code" aria-describedby="area-pincode-hint<%= showPinError ? ' area-pincode-error' : '' %>"<%= showPinError ? ' aria-invalid="true"' : '' %>>
       </label>
-      <p class="form-hint" id="area-pincode-hint">Optional 6-digit PIN code for your Gurugram delivery location.</p>
+      <p class="form-hint" id="area-pincode-hint">Optional 6-digit PIN code for your delivery location.</p>
       <% if (showPinError) { %><p class="form-error" id="area-pincode-error" role="alert">Please enter a valid 6-digit delivery PIN code, or leave it blank.</p><% } %>
-      <% } %>
       <label>Details<textarea name="message" placeholder="Product, grade, size, quantity…" rows="3"></textarea></label>
       <button type="submit" class="btn btn-amber btn-block" data-ga="enquiry_submit">Send enquiry</button>
       <% if (typeof sent !== 'undefined' && sent && !showPinError) { %><p class="form-success">Thank you! We will contact you shortly.</p><% } %>

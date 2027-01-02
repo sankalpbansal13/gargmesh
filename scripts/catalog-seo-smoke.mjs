@@ -24,6 +24,16 @@ assert.deepEqual(localProductPaths, ['/areas/gurugram/3d-fence'], 'Only the publ
 const fenceGuide = await getText('/areas/gurugram/3d-fence');
 assert.doesNotMatch(fenceGuide, /<meta name="robots" content="noindex/);
 
+const priorityCities = ['noida', 'greater-noida', 'delhi', 'gurugram'];
+for (const city of priorityCities) {
+  const html = await getText('/areas/' + city);
+  assert.ok(html.includes('id="delivery-details"'), city);
+  assert.ok(html.includes('id="area-quote-form"') && html.includes('name="pincode"'), city);
+  for (const path of categories) {
+    assert.ok(html.includes('href="' + path + '"'), city + ' is missing ' + path);
+  }
+}
+
 const metadata = Object.fromEntries(['title', 'description'].map(name => [name, new Map()]));
 const headings = new Map();
 const imagePaths = new Set();
@@ -33,6 +43,11 @@ for (const path of ['/products', ...productPaths]) {
   const html = await getText(path);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  if (categories.includes(path)) {
+    for (const city of priorityCities) {
+      assert.ok(html.includes('href="/areas/' + city + '#delivery-details"'), path + ' is missing ' + city);
+    }
+  }
   const heading = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]?.trim();
   assert.ok(heading, `Missing H1 on ${path}`);
   for (const [name, value] of Object.entries({ title, description })) {

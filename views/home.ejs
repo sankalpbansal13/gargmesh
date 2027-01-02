@@ -137,12 +137,11 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
       <p class="section-sub">Delivery from Sector 9, Noida. Share your PIN for freight and dispatch estimates.</p>
     </div>
     <div class="areas-row reveal">
-      <a href="/areas/noida" class="area-link">Noida</a>
-      <a href="/areas/greater-noida" class="area-link">Greater Noida</a>
-      <a href="/areas/delhi" class="area-link">Delhi</a>
+      <% priorityDeliveryCities.forEach(function(city) { %>
+      <a href="/areas/<%= city.slug %>" class="area-link"><%= city.name %></a>
+      <% }); %>
       <a href="/areas/ghaziabad" class="area-link">Ghaziabad</a>
       <a href="/areas/faridabad" class="area-link">Faridabad</a>
-      <a href="/areas/gurugram" class="area-link">Gurugram</a>
     </div>
     <p><a href="/areas">View all delivery areas →</a></p>
   </div>
