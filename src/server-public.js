@@ -837,7 +837,7 @@ app.get('/areas', (req, res) => {
 app.get('/areas/:city/:product', (req, res) => {
   const city = Object.hasOwn(localCities, req.params.city) ? localCities[req.params.city] : null;
   const product = Object.hasOwn(localProducts, req.params.product) ? localProducts[req.params.product] : null;
-  if (!city || !product) return res.status(404).render('404', { title: 'Page Not Found' });
+  if (!city || !product || (product.cities && !product.cities.includes(req.params.city))) return res.status(404).render('404', { title: 'Page Not Found' });
   const category = db.prepare('SELECT * FROM categories WHERE slug = ? AND deleted = 0').get(product.category);
   if (!category) return res.status(404).render('404', { title: 'Category Not Found' });
   const designs = attachDesignCovers(db.prepare('SELECT * FROM designs WHERE category_id = ? AND deleted = 0 ORDER BY sort_order, name').all(category.id));
@@ -859,7 +859,7 @@ app.get('/areas/:city/:product', (req, res) => {
     meta_description: `${product.name} for ${city.label}. Compare catalogue options and request a quote with delivery from Sector 9, Noida.`,
     city, citySlug: req.params.city, product, productSlug: req.params.product,
     category, designs, localPath, localities, guide, extraLd,
-    noindex: true, sent: req.query.sent === '1', pinError: req.query.pin_error === '1', page: 'area'
+    noindex: !product.indexable || !designs.length, sent: req.query.sent === '1', pinError: req.query.pin_error === '1', page: 'area'
   });
 });
 
@@ -1156,11 +1156,18 @@ app.get('/sitemap.xml', (req, res) => {
     FROM designs d JOIN categories c ON c.id = d.category_id
     WHERE d.deleted = 0 AND c.deleted = 0
   `).all();
+  const categoriesWithDesigns = new Set(designs.map(d => d.category_slug));
+  const localProductPaths = Object.entries(localProducts).flatMap(([slug, product]) => {
+    if (!product.indexable || !categoriesWithDesigns.has(product.category)) return [];
+    return Object.keys(localCities)
+      .filter(city => !product.cities || product.cities.includes(city))
+      .map(city => '/areas/' + city + '/' + slug);
+  });
   const citySlugs = Object.values(cityCatalog).map((c) => c.slug);
   const sectorSlugs = sectorList.map(s => s.slug);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-  const staticPages = ['', '/products', '/areas', '/about', '/projects', '/contact', '/privacy', '/blog'];
+  const staticPages = ['', '/products', '/areas', '/about', '/projects', '/contact', '/privacy', '/blog', ...localProductPaths];
   staticPages.forEach(p => {
     xml += `  <url><loc>${esc(base + p)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
   });

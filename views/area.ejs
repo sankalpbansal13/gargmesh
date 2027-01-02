@@ -37,7 +37,7 @@
 </section>
 
 <% if (Object.hasOwn(localCities, cityData.slug)) { %>
-<section class="section"><div class="container narrow"><h2>Product guides for <%= city %></h2><ul><% Object.entries(localProducts).forEach(function(entry) { if (allCategoriesCount && categories.some(function(c) { return c.slug === entry[1].category; })) { %><li><a href="/areas/<%= cityData.slug %>/<%= entry[0] %>"><%= entry[1].name %> in <%= city %></a></li><% } }); %></ul></div></section>
+<section class="section"><div class="container narrow"><h2>Product guides for <%= city %></h2><ul><% Object.entries(localProducts).forEach(function(entry) { if ((!entry[1].cities || entry[1].cities.includes(cityData.slug)) && allCategoriesCount && categories.some(function(c) { return c.slug === entry[1].category; })) { %><li><a href="/areas/<%= cityData.slug %>/<%= entry[0] %>"><%= entry[1].name %> in <%= city %></a></li><% } }); %></ul></div></section>
 <% } %>
 
 <section class="section alt"<% if (isGurugram) { %> id="gurugram-products"<% } %>>

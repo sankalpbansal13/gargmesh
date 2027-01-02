@@ -171,7 +171,12 @@
     </section>
     <% } %>
     <% const localEntry = Object.entries(localProducts).find(function(entry) { return entry[1].category === category.slug; }); %>
-    <% if (localEntry) { %>
+    <% if (localEntry && localEntry[1].cities) { %>
+    <section class="wiz-detail">
+      <h2>Project delivery to Gurgaon and Gurugram</h2>
+      <p><a class="area-link" href="/areas/gurugram/3d-fence">3D fence panel and mounting kit supply in Gurgaon, Gurugram and Manesar</a></p>
+    </section>
+    <% } else if (localEntry) { %>
     <section class="wiz-detail"><h2>Delivery by city</h2><p>Explore ordering and delivery information for <a href="/areas/delhi/<%= localEntry[0] %>">Delhi</a> and <a href="/areas/gurugram/<%= localEntry[0] %>">Gurugram</a>.</p></section>
     <% } %>
 

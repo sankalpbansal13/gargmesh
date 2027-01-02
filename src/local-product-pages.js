@@ -1,4 +1,16 @@
 const products = {
+  '3d-fence': {
+    category: '3d-fence', name: '3D V-Bend Fence Panels',
+    cities: ['gurugram'], indexable: true,
+    intro: 'Garg Industrial Mesh supplies 3D V-bend welded mesh fence panels to builders, civil contractors and facility teams in Gurugram (Gurgaon) and Manesar. Request panels for existing posts or a complete kit with posts, clamps and fasteners.',
+    prompt: 'Panels only or complete kit, fence run, height, corners and gates, quantities, finish and delivery PIN',
+    detail: 'For a plot boundary along Dwarka Expressway or a factory perimeter in IMT Manesar, list each straight fence run and mark corners, ends and gates on the site drawing. For replacements, share the clear distance between existing posts and a photo of the fixing. We confirm panel sizes, finish, hardware and availability on quote.',
+    faqs: [
+      { q: 'Can I order fence panels with posts and clamps for a Gurgaon site?', a: 'Yes. Request the complete mounting kit for a new fence, or panels only if your existing posts and fittings are compatible. Share the layout and mounting surface so the quote can specify posts, clamps and fasteners.' },
+      { q: 'Can I get a quote from a drawing or bill of quantities?', a: 'Yes. Share a drawing or bill of quantities reference, the run length and height, gate openings, your delivery PIN and required date. If mesh opening, wire diameter or finish is specified, include it in the enquiry.' }
+    ],
+    project: 'metro-fencing', projectLabel: '3D welded fence panel supply at Karkarduma Metro Station, Delhi'
+  },
   'perforated-sheet': {
     category: 'perforated-ms-gi-ss-al', name: 'Perforated Metal Sheets',
     intro: 'Compare hole patterns and materials for fabrication, guarding and screening. Specify the hole diameter, pitch, sheet thickness and blank edges before requesting a price.',
@@ -69,6 +81,7 @@ const cities = {
       'perforated-sheet': 'For a panel order to Udyog Vihar or Sector 37, separate full-sheet quantities from finished panel sizes. Include thickness, hole pattern, edge margins and the receiving address.',
       'welded-wire-mesh': 'For an IMT Manesar factory order, list each roll width and length with its opening, wire diameter and grade. Share the site receiving requirements and preferred date for confirmation.',
       'expanded-metal-mesh': 'For an industrial screen in Gurugram, describe whether the mesh replaces an existing panel and supply its overall size. A sample or drawing helps confirm the pattern and diamond measurements.',
+      '3d-fence': 'For sites in Udyog Vihar, Sector 37 or Manesar, include the delivery gate, receiving hours and any unloading restrictions. For a phased project, list the quantity and required date for each delivery.',
       'chain-link-fencing': 'For a Gurugram or Manesar plot boundary, provide the total run, fence height and proposed mesh opening. State whether the enquiry covers mesh alone or also needs posts and installation.'
     }
   }
