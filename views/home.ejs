@@ -49,10 +49,11 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
   <div class="hero-inner">
     <div class="hero-copy">
       <p class="brand-mark">Garg Industrial Mesh</p>
-      <h1 class="hero-headline">Industrial wire mesh &amp; perforated sheets</h1>
-      <p class="hero-sub">Wholesale SS, GI &amp; MS from Sector 9, Noida — cut to size, delivered across Delhi NCR.</p>
+      <h1 class="hero-headline">Industrial wire mesh, perforated sheets &amp; fencing</h1>
+      <p class="hero-sub">Wholesale mesh, sheets and fencing from Sector 9, Noida. Compare sizes and materials for pickup or delivery across Delhi NCR.</p>
       <div class="hero-cta">
-        <a href="/contact" class="btn btn-amber" data-ga="quote">Get free quote</a>
+        <a href="/products#catalogSearch" class="btn btn-ghost">Find a product</a>
+        <a href="/contact" class="btn btn-amber" data-ga="quote">Request a quote</a>
         <a href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent('Hi Garg Industrial Mesh, I would like a quote.') %>" class="btn btn-ghost" target="_blank" rel="noopener" data-ga="whatsapp"><%- include('partials/_icon', {name:'whatsapp', size:16}) %> WhatsApp</a>
       </div>
     </div>
@@ -133,7 +134,7 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
     <div class="section-head reveal">
       <span class="eyebrow">Coverage</span>
       <h2>Areas we serve</h2>
-      <p class="section-sub">Same-day dispatch zones across Delhi NCR.</p>
+      <p class="section-sub">Delivery from Sector 9, Noida. Share your PIN for freight and dispatch estimates.</p>
     </div>
     <div class="areas-row reveal">
       <a href="/areas/noida" class="area-link">Noida</a>
@@ -143,20 +144,7 @@ const showTypes = (typeof featured !== 'undefined' && featured.length) ? feature
       <a href="/areas/faridabad" class="area-link">Faridabad</a>
       <a href="/areas/gurugram" class="area-link">Gurugram</a>
     </div>
-    <% if (typeof localityGroups !== 'undefined' && localityGroups) { %>
-      <% localityGroups.forEach(function(g){ %>
-      <h3 class="post-h2 locality-heading"><a href="/areas/<%= g.citySlug %>"><%= g.city %></a></h3>
-      <div class="areas-grid reveal-stagger">
-        <% g.localities.forEach(function(s){ %>
-        <a href="/sectors/<%= s.slug %>" class="area-card">
-          <span class="area-ico"><%- include('partials/_icon', {name:'map-pin', size:24}) %></span>
-          <strong><%= s.locality || s.sector %></strong>
-          <span class="area-sub">Wire mesh supplier in <%= s.locality || s.sector %>, <%= s.city %></span>
-        </a>
-        <% }); %>
-      </div>
-      <% }); %>
-    <% } %>
+    <p><a href="/areas">View all delivery areas →</a></p>
   </div>
 </section>
 

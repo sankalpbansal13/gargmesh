@@ -12,10 +12,13 @@
       <p class="wiz-help">Choose a product, then compare designs and materials. Request a wholesale quote for bulk or project quantities.</p>
       <div class="catalog-search" role="search">
         <label class="sr-only" for="catalogSearch">Search products</label>
-        <input type="search" id="catalogSearch" class="catalog-search-input" placeholder="Search products (e.g. perforated, expanded, chain link, bird spike)" autocomplete="off">
+        <input type="search" id="catalogSearch" class="catalog-search-input" placeholder="Search e.g. SS 304 welded mesh, jaali or 2 mm perforated sheet" autocomplete="off">
         <button type="button" id="catalogSearchClear" class="catalog-search-clear" hidden>Clear</button>
       </div>
       <p id="catalogSearchStatus" class="wiz-help catalog-search-status" aria-live="polite" hidden></p>
+      <p id="catalogSearchHelp" class="wiz-help" hidden>
+        Have a sample or drawing? <a class="area-link" href="<%= waLink('mesh identification from a sample photo or drawing') %>" target="_blank" rel="noopener" data-ga="whatsapp">Ask us on WhatsApp</a> and attach it in the chat.
+      </p>
     </header>
 
     <% const groupList = (typeof groups !== 'undefined' && groups && groups.length) ? groups : [{ key: 'all', label: '', categories: categories }]; %>
@@ -27,7 +30,7 @@
           <p class="wiz-help">Catalogue updating — call <%= site.phone %> for a quote.</p>
         <% } %>
         <% g.categories.forEach(function(c){ const matNames = (c.materials || []).map(function(m){ return m.name; }).join(' '); %>
-        <a href="/products/<%= c.slug %>" class="wiz-card<%= c.recommended ? ' wiz-card-recommended' : '' %>" data-search="<%= [c.name, c.catalogTitle, c.slug.replace(/-/g, ' '), matNames].join(' ').toLowerCase() %>">
+        <a href="/products/<%= c.slug %>" class="wiz-card<%= c.recommended ? ' wiz-card-recommended' : '' %>" data-search="<%= [c.name, c.catalogTitle, c.slug.replace(/-/g, ' '), matNames].join(' ').toLowerCase() %>" data-design-search="<%= JSON.stringify(c.searchDesigns || []) %>">
           <div class="wiz-card-media<%= c.slug === '3d-fence' ? ' product-photo-frame' : '' %>">
             <% if (c.image) { %>
               <img src="<%= c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy">

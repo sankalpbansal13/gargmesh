@@ -533,9 +533,9 @@ app.get('/', (req, res) => {
   const featured = categories.filter((c) => c.featured).sort((a, b) => a.sort_order - b.sort_order).slice(0, 12);
   const featuredTypes = attachCategoryThumbs(featured.length ? featured : categories.slice(0, 12));
   res.render('home', {
-    title: 'Industrial Wire Mesh & Perforated Sheets Supplier in Noida | Garg Industrial Mesh',
+    title: 'Wire Mesh, Perforated Sheets & Fencing Supplier | Garg Noida',
+    meta_description: 'Compare industrial wire mesh, perforated metal sheets and fencing from Garg Industrial Mesh in Sector 9, Noida. Request a wholesale quote for delivery across Delhi NCR.',
     products: featuredTypes, featured: featuredTypes, categories, page: 'home',
-    localityGroups: groupedByCity(),
     sent: req.query.sent === '1'
   });
 });
@@ -544,7 +544,24 @@ app.get('/products', (req, res) => {
   const categories = enrichCategories(db.prepare(
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY sort_order ASC, name ASC'
   ).all());
+  const searchDesigns = db.prepare(`
+    SELECT d.category_id, d.slug, d.name, d.hole_shape, d.hole_mm, d.pitch_mm,
+      GROUP_CONCAT(m.name, ' ') AS materials
+    FROM designs d
+    LEFT JOIN design_materials m ON m.design_id = d.id AND m.deleted = 0
+    WHERE d.deleted = 0
+    GROUP BY d.id
+  `).all();
+  const designsByCategory = new Map();
+  for (const design of searchDesigns) {
+    const terms = [design.name, design.hole_shape, design.materials,
+      design.hole_mm && `${design.hole_mm} mm`, design.pitch_mm && `${design.pitch_mm} mm`]
+      .filter(Boolean).join(' ');
+    if (!designsByCategory.has(design.category_id)) designsByCategory.set(design.category_id, []);
+    designsByCategory.get(design.category_id).push({ slug: design.slug, terms });
+  }
   categories.forEach((c) => {
+    c.searchDesigns = designsByCategory.get(c.id) || [];
     c.catalogTitle = buyingCopy[c.slug]?.title || c.name;
     c.group = categoryGroup(c.slug);
     c.group_label = GROUP_LABELS[c.group] || c.group;
@@ -628,7 +645,11 @@ app.get('/products/:categorySlug', (req, res) => {
   let guideSections = [];
   try { guideSections = category.guide_sections ? JSON.parse(category.guide_sections) : []; } catch (e) { guideSections = []; }
 
-  res.locals.waText = `Hi Garg Industrial Mesh, I need ${category.name}. Please share patterns, materials & pricing.`;
+  res.locals.waText = [
+    'Hello Garg Industrial Mesh, I would like a quote for ' + category.name + '.',
+    '', 'Size or specification —', 'Quantity —', 'Delivery PIN —', '',
+    'Please confirm price, availability, GST and freight.'
+  ].join('\n');
   const buyingGuide = buyingCopy[category.slug];
   const productTitle = buyingGuide?.title || category.name;
   const buyingIntro = buyingGuide?.intro || 'Compare available options and request a quote for your dimensions and quantity.';
@@ -899,6 +920,19 @@ app.get('/areas/:city', (req, res) => {
       categories = allCategories.filter((c) => c.group === selectedGroup);
     }
   }
+  const featuredByCity = {
+    noida: ['perforated-ms-gi-ss-al', 'ss-welded-mesh', 'laser-cut-panels'],
+    'greater-noida': ['3d-fence', 'chain-link-mesh', 'construction-net'],
+    delhi: ['perforated-ms-gi-ss-al', 'laser-cut-panels', 'door-machhar-jali'],
+    gurugram: ['3d-fence', 'chain-link-mesh', 'anti-bird-net'],
+    ghaziabad: ['ss-welded-mesh', 'expanded-mesh', 'fine-mesh'],
+    faridabad: ['expanded-mesh', 'ss-welded-mesh', 'perforated-ms-gi-ss-al']
+  };
+  const featuredSlugs = featuredByCity[cityData.slug] || [];
+  categories = [
+    ...featuredSlugs.flatMap(slug => categories.filter(category => category.slug === slug)),
+    ...categories.filter(category => !featuredSlugs.includes(category.slug))
+  ];
   const localities = localitiesByCity(cityData.slug);
   const city = cityData.slug === 'greater-noida' ? 'Greater Noida' : (cityData.slug.charAt(0).toUpperCase()+cityData.slug.slice(1));
   const breadcrumb = {
@@ -1050,7 +1084,11 @@ app.get('/blog/:slug', (req, res) => {
     ? profile.related.map(slug => all.find(candidate => candidate.slug === slug)).filter(Boolean)
     : all.filter(candidate => candidate.slug !== post.slug).slice(0, 3);
   const { renderBody } = require('./blog-render');
-  const bodyHtml = renderBody(post.body || []);
+  const body = post.body || [];
+  const firstLine = body.findIndex(line => line.trim());
+  const bodyHtml = renderBody(firstLine !== -1 && body[firstLine].trim() === post.excerpt?.trim()
+    ? body.slice(firstLine + 1)
+    : body);
   const breadcrumb = {
     "@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
       {"@type":"ListItem","position":1,"name":"Home","item":res.locals.site.url},

@@ -19,7 +19,10 @@ const designs = productPaths.filter(path => path.split('/').length === 4);
 assert.ok(categories.length && designs.length, 'Catalogue paths should be listed in the sitemap');
 assert.equal(new Set(productPaths).size, productPaths.length, 'Sitemap catalogue paths must be unique');
 assert.ok(!productPaths.some(path => path.includes('/binding-wire')));
-assert.ok(!urls.some(url => /^\/areas\/[^/]+\/[^/]+$/.test(url.pathname)), 'Local pilots stay out of the sitemap');
+const localProductPaths = urls.map(url => url.pathname).filter(path => /^\/areas\/[^/]+\/[^/]+$/.test(path));
+assert.deepEqual(localProductPaths, ['/areas/gurugram/3d-fence'], 'Only the published local product guide belongs in the sitemap');
+const fenceGuide = await getText('/areas/gurugram/3d-fence');
+assert.doesNotMatch(fenceGuide, /<meta name="robots" content="noindex/);
 
 const metadata = Object.fromEntries(['title', 'description'].map(name => [name, new Map()]));
 const headings = new Map();

@@ -15,6 +15,7 @@
       <% } else { %>
       <p class="wiz-help"><%= designs.length %> option<%= designs.length === 1 ? '' : 's' %> in <%= category.name %> — pick one, then choose material.</p>
       <% } %>
+      <a class="btn btn-wa" href="https://wa.me/<%= site.whatsapp %>?text=<%= encodeURIComponent(waText) %>" target="_blank" rel="noopener" data-ga="whatsapp">Request a quote on WhatsApp</a>
     </header>
 
     <% if (category.slug === 'perforated-sheets' || String(category.slug || '').indexOf('perforated-') === 0) { %>

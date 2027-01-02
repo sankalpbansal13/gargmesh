@@ -41,6 +41,6 @@
   <textarea name="specifications" rows="3" maxlength="1000" aria-describedby="catalog-spec-hint"></textarea>
 </label>
 <label>Quantity and unit <input type="text" name="quantity" maxlength="120" placeholder="<%= fields ? 'e.g. 10 panels' : 'e.g. 10 rolls' %>"></label>
-<label>Delivery PIN <input type="text" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"<% if (fields) { %> data-wa-spec="Delivery PIN"<% } %>></label>
+<label>Delivery PIN <input type="text" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" data-wa-spec="Delivery PIN"></label>
 <% if (pinError) { %><p class="form-error" role="alert">Enter a valid six-digit delivery PIN, or leave it blank.</p><% } %>
 <% if (!fields) { %><label>Additional details <textarea name="message" rows="2" maxlength="2000"></textarea></label><% } %>

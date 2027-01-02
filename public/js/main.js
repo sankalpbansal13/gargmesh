@@ -1061,32 +1061,76 @@
     var searchClear = document.getElementById('catalogSearchClear');
     var searchStatus = document.getElementById('catalogSearchStatus');
     var groups = Array.prototype.slice.call(document.querySelectorAll('.wiz-group'));
+    var searchHelp = document.getElementById('catalogSearchHelp');
+    var aliases = {
+      'door-machhar-jali': 'mosquito net window screen',
+      'anti-bird-net': 'kabutar jali pigeon net balcony net',
+      'bird-spikes': 'kabutar spikes pigeon spikes',
+      'monkey-spikes': 'bandar spikes',
+      'number-perforated': 'atta chakki jali flour mill sieve',
+      'laser-cut-panels': 'cnc jali decorative screen',
+      'chicken-mesh': 'chicken jali poultry wire'
+    };
+    var normalize = function (value) {
+      return value.toLowerCase()
+        .replace(/\b(?:jaali|jal[iy])\b/g, 'jali')
+        .replace(/\b(?:machhar|machar|machchhar)\b/g, 'mosquito')
+        .replace(/\bchainlink\b/g, 'chain link')
+        .replace(/\bstainless steel\b/g, 'ss')
+        .replace(/(\d)\s*["″]/g, '$1 inch ')
+        .replace(/(\d)\s*[×x]\s*(?=\d)/g, '$1 x ')
+        .replace(/(\d)\s*mm\b/g, '$1 mm')
+        .replace(/[^a-z0-9.]+/g, ' ').trim();
+    };
+    var index = groups.map(function (group) {
+      return Array.from(group.querySelectorAll('.wiz-card[data-search]'), function (card) {
+        var path = card.getAttribute('href');
+        var slug = path.split('/').pop();
+        var category = card.getAttribute('data-search');
+        var identity = card.querySelector('h2').firstChild.textContent.trim() + ' ' + (aliases[slug] || '');
+        return {
+          card: card, path: path,
+          category: normalize(category + ' ' + identity).split(' '),
+          designs: JSON.parse(card.getAttribute('data-design-search') || '[]').map(function (design) {
+            return { slug: design.slug, words: normalize(identity + ' ' + design.terms).split(' ') };
+          })
+        };
+      });
+    });
     var applySearch = function () {
-      var q = (searchInput.value || '').trim().toLowerCase();
+      var q = normalize(searchInput.value);
+      var tokens = q ? q.split(' ') : [];
+      var matches = function (words) {
+        return tokens.every(function (token) { return words.includes(token) ||
+          (!/^[0-9.]+$/.test(token) && token.length >= 3 && words.some(function (word) { return word.startsWith(token); })); });
+      };
       var totalShown = 0;
-      groups.forEach(function (g) {
-        var cards = Array.prototype.slice.call(g.querySelectorAll('.wiz-card[data-search]'));
+      groups.forEach(function (g, groupIndex) {
         var groupShown = 0;
-        cards.forEach(function (card) {
-          var hay = card.getAttribute('data-search') || '';
-          var match = !q || hay.indexOf(q) !== -1;
-          card.hidden = !match;
+        index[groupIndex].forEach(function (entry) {
+          var categoryMatch = matches(entry.category);
+          var designMatches = categoryMatch ? [] : entry.designs.filter(function (design) { return matches(design.words); });
+          var match = categoryMatch || designMatches.length > 0;
+          entry.card.hidden = !match;
+          entry.card.href = designMatches.length === 1 ? entry.path + '/' + designMatches[0].slug : entry.path;
           if (match) groupShown += 1;
         });
         g.hidden = !!q && groupShown === 0;
         totalShown += groupShown;
       });
-      if (searchClear) searchClear.hidden = !q;
+      if (searchClear) searchClear.hidden = !searchInput.value;
+      if (searchHelp) searchHelp.hidden = !q || totalShown > 0;
       if (searchStatus) {
         searchStatus.hidden = !q;
         if (q) {
           searchStatus.textContent = totalShown
             ? 'Showing ' + totalShown + ' matching product categor' + (totalShown === 1 ? 'y' : 'ies') + '.'
-            : 'No product categories match "' + searchInput.value.trim() + '". Try perforated, welded, expanded or spikes.';
+            : 'No catalogue matches for "' + searchInput.value.trim() + '".';
         }
       }
     };
     searchInput.addEventListener('input', applySearch);
+    applySearch();
     if (searchClear) {
       searchClear.addEventListener('click', function () {
         searchInput.value = '';
@@ -1116,21 +1160,22 @@
       var parts = [baseMsg];
       var specs = (form.querySelector('[name="specifications"]') || {}).value || '';
       var qty = (form.querySelector('[name="quantity"]') || {}).value || '';
-      var nm = (form.querySelector('[name="name"]') || {}).value || '';
+      var details = (form.querySelector('[name="message"]') || {}).value || '';
       form.querySelectorAll('[data-wa-spec]').forEach(function (field) {
         if (field.disabled || (field.type === 'checkbox' && !field.checked)) return;
         var value = field.value.trim();
-        if (value && field.validity.valid) parts.push(field.getAttribute('data-wa-spec') + ': ' + value + '.');
+        if (value && field.validity.valid) parts.push(field.getAttribute('data-wa-spec') + ' — ' + value);
       });
-      if (specs.trim()) parts.push('Specs: ' + specs.trim());
-      if (qty.trim()) parts.push('Quantity: ' + qty.trim());
-      if (nm.trim()) parts.push('Name: ' + nm.trim());
-      parts.push('Please share price & availability.');
-      waBtn.setAttribute('href', 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(parts.join(' ')));
+      if (specs.trim()) parts.push('Specifications — ' + specs.trim());
+      if (qty.trim()) parts.push('Quantity — ' + qty.trim());
+      if (details.trim()) parts.push('Additional details — ' + details.trim());
+      parts.push('', 'Please confirm price, availability, GST and freight.');
+      waBtn.setAttribute('href', 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(parts.join('\n')));
     };
     form.addEventListener('input', updateWa);
     form.addEventListener('change', updateWa);
-    if (fenceKitExtra) updateWa();
+    waBtn.addEventListener('click', updateWa);
+    updateWa();
   });
 
   // ---- Loading state on enquiry form submit ----
