@@ -28,7 +28,7 @@
         <% } %>
         <% g.categories.forEach(function(c){ const matNames = (c.materials || []).map(function(m){ return m.name; }).join(' '); %>
         <a href="/products/<%= c.slug %>" class="wiz-card<%= c.recommended ? ' wiz-card-recommended' : '' %>" data-search="<%= [c.name, c.catalogTitle, c.slug.replace(/-/g, ' '), matNames].join(' ').toLowerCase() %>">
-          <div class="wiz-card-media">
+          <div class="wiz-card-media<%= c.slug === '3d-fence' ? ' product-photo-frame' : '' %>">
             <% if (c.image) { %>
               <img src="<%= c.image %>" alt="<%= c.name %>" width="480" height="360" loading="lazy">
             <% } else { %>

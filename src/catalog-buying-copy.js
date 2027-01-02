@@ -46,8 +46,33 @@ module.exports = {
     'Compare 2, 3 and 4 inch GI diamond openings and enquire about PVC-coated wire options.',
     'Measure the clear opening inside the diamond and record the fence height and total run. For project orders, list the required roll quantities by height. Confirm opening, wire diameter and roll dimensions for PVC-coated mesh.',
     'Clear diamond opening, GI or PVC-coated wire and colour, wire diameter, fence height, total run and roll length',
-    ['ss-welded-mesh', 'powder-coated-welded-mesh', 'pvc-plastic-jali']
+    ['3d-fence', 'ss-welded-mesh', 'powder-coated-welded-mesh', 'pvc-plastic-jali']
   ),
+  '3d-fence': {
+    ...guide(
+      '3D V-Bend Welded Mesh Fence Panels',
+      'Garg Industrial Mesh supplies 3D V-bend welded mesh fence panels from Noida for builders, civil contractors and project buyers across Delhi NCR. Request panels only or a complete kit with posts, clamps and fasteners.',
+      'For a new perimeter, share the length of each straight run, fence height, corners, end points and gate openings. For replacement panels, share the clear span between existing posts and a photo of the current fixings. Include the delivery PIN so supply can be quoted for your site.',
+      'Panel width and height, wire diameter in mm, clear mesh opening, coating or colour, and any posts or fittings',
+      ['chain-link-mesh', 'powder-coated-welded-mesh', 'barbed-wire']
+    ),
+    metaTitle: '3D V-Bend Fence Supplier in Noida | Garg Industrial Mesh',
+    metaDescription: 'Request 3D welded mesh fence panels or a complete post and clamp kit. Garg Industrial Mesh supplies builders and contractors across Noida and Delhi NCR.',
+    quoteFields: [
+      {
+        name: 'fence_package',
+        label: 'Fence package',
+        hint: 'The mounting kit can include posts, clamps, nuts, bolts and other fittings. We confirm the parts and quantities for your layout on the quote.',
+        options: ['Fence panels only', 'Fence panels + complete mounting kit']
+      },
+      { name: 'fence_width', label: 'Panel width', hint: 'Include the unit' },
+      { name: 'fence_height', label: 'Panel height', hint: 'Include the unit' },
+      { name: 'fence_wire', label: 'Wire diameter (mm)' },
+      { name: 'fence_aperture', label: 'Clear mesh opening', hint: 'Width × height with unit' },
+      { name: 'fence_finish', label: 'Coating or colour' },
+      { name: 'fence_fittings', label: 'Posts or fittings', hint: 'Include type and count if known' }
+    ]
+  },
   'door-machhar-jali': guide(
     'Door and Window Mosquito Mesh',
     'Compare 14 × 14 metal machhar jali options for door and window screens.',
@@ -88,14 +113,14 @@ module.exports = {
     'Compare powder-coated mild steel mesh by opening, wire diameter and finish.',
     'Specify the coating and colour for the welded mesh. If your requirement instead calls for interlocked diamond wire, use the chain link listings. Include a colour code or sample if an exact match matters.',
     weldedFields + ', powder-coat colour or reference',
-    ['ss-welded-mesh', 'chain-link-mesh']
+    ['3d-fence', 'ss-welded-mesh', 'chain-link-mesh']
   ),
   'barbed-wire': guide(
     'Barbed Wire, Concertina and Razor Tape',
     'Browse the separately listed GI barbed wire, concertina coils and razor tape.',
     'State the exact product type or schedule reference in your procurement enquiry. Include the required pack quantity and delivery destination so GARG can confirm supply.',
     'Listed product type or schedule reference, pack quantity and delivery destination',
-    ['chain-link-mesh', 'powder-coated-welded-mesh']
+    ['3d-fence', 'chain-link-mesh', 'powder-coated-welded-mesh']
   ),
   'fine-mesh': guide(
     'Fine Woven Wire Mesh',

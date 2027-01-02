@@ -9,7 +9,12 @@
       <p class="wiz-kicker">Step 2 of 3</p>
       <h1><%= productTitle %></h1>
       <p class="wiz-help"><%= buyingIntro %></p>
+      <% if (buyingGuide?.quoteFields) { %>
+      <p class="wiz-help">Request fence panels only or panels with a complete mounting kit.</p>
+
+      <% } else { %>
       <p class="wiz-help"><%= designs.length %> option<%= designs.length === 1 ? '' : 's' %> in <%= category.name %> — pick one, then choose material.</p>
+      <% } %>
     </header>
 
     <% if (category.slug === 'perforated-sheets' || String(category.slug || '').indexOf('perforated-') === 0) { %>
@@ -28,11 +33,15 @@
     </div>
     <% } %>
 
+    <% const fenceDesign = category.slug === '3d-fence' && designs.find(d => d.slug === 'v-bend-welded-panel'); %>
+    <% if (fenceDesign) { %>
+    <%- include('partials/_fence_package_cards', { fenceDesign }) %>
+    <% } else { %>
     <div class="wiz-grid wiz-grid-designs">
       <% designs.forEach(function(d){ %>
       <a href="/products/<%= category.slug %>/<%= d.slug %>" class="wiz-card wiz-card-sm">
         <% const pvcCard = category.slug === 'pvc-plastic-jali'; %>
-        <% const fullPhotoCard = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali'].includes(category.slug); %>
+        <% const fullPhotoCard = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali', '3d-fence'].includes(category.slug); %>
         <% const hasGallery = !pvcCard && !fullPhotoCard && category.slug !== 'laser-cut-panels' && d.images && d.images.length > 1; %>
         <% if (!pvcCard || d.image) { %>
         <div class="wiz-card-media<%= fullPhotoCard ? ' product-photo-frame' : '' %><%= hasGallery ? ' wiz-card-media-slider' : '' %>"<% if (hasGallery) { %> data-card-slider<% } %>>
@@ -71,6 +80,8 @@
       </a>
       <% }); %>
     </div>
+
+    <% } %>
 
     <p class="wiz-back"><a href="/products">← Change product type</a></p>
     <% if (buyingGuide) { %>

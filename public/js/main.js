@@ -1106,11 +1106,22 @@
     var baseMsg = waBtn.getAttribute('data-wa-base') || '';
     var phoneMatch = baseHref.match(/wa\.me\/(\d+)/);
     var waPhone = phoneMatch ? phoneMatch[1] : WA;
+    var fenceKitExtra = form.querySelector('[data-fence-kit-extra]');
     var updateWa = function () {
+      if (fenceKitExtra) {
+        var completeKit = form.elements.fence_package.value === fenceKitExtra.dataset.fenceKitExtra;
+        fenceKitExtra.hidden = !completeKit;
+        fenceKitExtra.querySelector('input').disabled = !completeKit;
+      }
       var parts = [baseMsg];
       var specs = (form.querySelector('[name="specifications"]') || {}).value || '';
       var qty = (form.querySelector('[name="quantity"]') || {}).value || '';
       var nm = (form.querySelector('[name="name"]') || {}).value || '';
+      form.querySelectorAll('[data-wa-spec]').forEach(function (field) {
+        if (field.disabled || (field.type === 'checkbox' && !field.checked)) return;
+        var value = field.value.trim();
+        if (value && field.validity.valid) parts.push(field.getAttribute('data-wa-spec') + ': ' + value + '.');
+      });
       if (specs.trim()) parts.push('Specs: ' + specs.trim());
       if (qty.trim()) parts.push('Quantity: ' + qty.trim());
       if (nm.trim()) parts.push('Name: ' + nm.trim());
@@ -1119,6 +1130,7 @@
     };
     form.addEventListener('input', updateWa);
     form.addEventListener('change', updateWa);
+    if (fenceKitExtra) updateWa();
   });
 
   // ---- Loading state on enquiry form submit ----

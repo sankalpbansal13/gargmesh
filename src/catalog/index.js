@@ -2,6 +2,7 @@ const laserPanels = require('./laser-cut-panels');
 const ssWelded = require('./ss-welded');
 const expanded = require('./expanded-mesh');
 const chainLink = require('./chain-link');
+const threeDFence = require('./three-d-fence');
 const machhar = require('./machhar-jali');
 const pvc = require('./pvc-jali');
 const bird = require('./bird-spikes');
@@ -34,6 +35,7 @@ function extraCategories() {
     ssWelded.buildCategory(),
     expanded.buildCategory(),
     chainLink.buildCategory(),
+    threeDFence.buildCategory(),
     machhar.buildCategory(),
     pvc.buildCategory(),
     bird.buildBirdCategory(),
@@ -62,6 +64,7 @@ function allExtraMaterials() {
 
 const GROUP_LABELS = {
   sheet: 'Sheet & mesh',
+  fencing: 'Perimeter Fencing & Security',
   animal: 'Animal prevention'
 };
 
@@ -72,14 +75,15 @@ const GROUP_BY_SLUG = {
   'perforated-brass': 'sheet',
   'ss-welded-mesh': 'sheet',
   'expanded-mesh': 'sheet',
-  'chain-link-mesh': 'sheet',
+  'chain-link-mesh': 'fencing',
+  '3d-fence': 'fencing',
   'pvc-plastic-jali': 'sheet',
   'door-machhar-jali': 'animal',
   'bird-spikes': 'animal',
   'monkey-spikes': 'animal',
   'anti-bird-net': 'animal',
-  'powder-coated-welded-mesh': 'sheet',
-  'barbed-wire': 'sheet',
+  'powder-coated-welded-mesh': 'fencing',
+  'barbed-wire': 'fencing',
   'fine-mesh': 'sheet',
   'number-perforated': 'sheet',
   'acoustic-perforated': 'sheet',

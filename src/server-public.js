@@ -549,11 +549,12 @@ app.get('/products', (req, res) => {
     c.group = categoryGroup(c.slug);
     c.group_label = GROUP_LABELS[c.group] || c.group;
   });
-  const nonRecommended = categories.filter(c => !c.recommended);
+  const recommended = categories.filter(c => c.recommended && c.group !== 'fencing');
   const groups = [
-    { key: 'recommended', label: 'Recommended', categories: categories.filter(c => c.recommended) },
-    { key: 'sheet', label: GROUP_LABELS.sheet, categories: nonRecommended.filter((c) => c.group === 'sheet') },
-    { key: 'animal', label: GROUP_LABELS.animal, categories: nonRecommended.filter((c) => c.group === 'animal') }
+    { key: 'recommended', label: 'Recommended', categories: recommended },
+    ...Object.entries(GROUP_LABELS).map(([key, label]) => ({
+      key, label, categories: categories.filter(c => c.group === key && !recommended.includes(c))
+    }))
   ].filter((g) => g.categories.length);
   res.locals.path = '/products';
   const base = res.locals.site.url;
@@ -648,8 +649,8 @@ app.get('/products/:categorySlug', (req, res) => {
   });
   res.render('category', {
     productTitle, buyingIntro, buyingGuide, relatedCategories, breadcrumbs, extraLd,
-    title: buyingGuide ? `${productTitle} in Noida | GARG` : (category.meta_title || productTitle),
-    meta_description: buyingGuide ? `${buyingIntro} Request a quote from Garg Industrial Mesh in Noida.` : (category.meta_description || buyingIntro),
+    title: buyingGuide?.metaTitle || (buyingGuide ? `${productTitle} in Noida | GARG` : (category.meta_title || productTitle)),
+    meta_description: buyingGuide?.metaDescription || (buyingGuide ? `${buyingIntro} Request a quote from Garg Industrial Mesh in Noida.` : (category.meta_description || buyingIntro)),
     meta_keywords: category.meta_keywords,
     category, designs, shape, guideSections, localProducts, localCities, page: 'products'
   });
@@ -806,7 +807,10 @@ app.get('/products/:categorySlug/:designSlug', (req, res) => {
       name: design.name, description, url: base + canonicalPath
     });
   }
+  const packageOptions = buyingGuide?.quoteFields?.find(field => field.name === 'fence_package')?.options;
+  const selectedFencePackage = packageOptions?.includes(req.query.package) ? req.query.package : '';
   res.render('design', {
+    selectedFencePackage,
     designSummary, buyingGuide, breadcrumbs, extraLd, quoteLabel: label, quoteRedirect,
     pinError: req.query.pin_error === '1',
     title: design.meta_title || `${design.name} | ${productTitle} in Noida`,
@@ -880,8 +884,7 @@ app.get('/areas/:city', (req, res) => {
       c.group = categoryGroup(c.slug);
       c.group_label = GROUP_LABELS[c.group] || c.group;
     });
-    const groupOrder = ['sheet', 'animal'];
-    categoryGroups = groupOrder
+    categoryGroups = Object.keys(GROUP_LABELS)
       .map((key) => ({
         key,
         label: GROUP_LABELS[key] || key,
@@ -1113,7 +1116,15 @@ app.post('/enquiry', enquiryLimiter, (req, res) => {
     : (rawPincode === undefined || rawPincode === null ? '' : String(rawPincode).trim());
   const details = typeof req.body.specifications === 'string' ? req.body.specifications.trim().slice(0, 1000) : '';
   const quantity = typeof req.body.quantity === 'string' ? req.body.quantity.trim().slice(0, 120) : '';
+  const fenceDetails = buyingCopy['3d-fence'].quoteFields.flatMap(({ name, label, options }) => {
+    const value = typeof req.body[name] === 'string' ? req.body[name].trim().slice(0, 120) : '';
+    return value && (!options || options.includes(value)) ? [label + ': ' + value] : [];
+  });
+  const completeFenceKit = buyingCopy['3d-fence'].quoteFields.find(field => field.name === 'fence_package').options[1];
+  const includeConcertinaBracket = req.body.fence_package === completeFenceKit && req.body.fence_concertina_bracket === 'Yes';
   const message = [
+    ...fenceDetails,
+    includeConcertinaBracket && 'Concertina mounting bracket: Yes',
     details && 'Specifications: ' + details,
     quantity && 'Quantity: ' + quantity,
     String(req.body.message || '').trim().slice(0, 2000)

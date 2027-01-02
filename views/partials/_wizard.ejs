@@ -14,7 +14,7 @@
       <% } else { %><span class="wiz-num">2</span><span class="wiz-label">Design</span><% } %>
     </li>
     <li class="wiz-step<%= step===3?' is-current':'' %>">
-      <span class="wiz-num">3</span><span class="wiz-label">Material</span>
+      <span class="wiz-num">3</span><span class="wiz-label"><%= cat?.slug === '3d-fence' ? 'Quote' : 'Material' %></span>
     </li>
   </ol>
   <% if (step >= 2 && cat) { %>

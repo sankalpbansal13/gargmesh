@@ -527,6 +527,7 @@ function ensureExclusiveProductPhotos() {
     }
   ];
   const perDesign = [
+    { category: '3d-fence', slug: 'v-bend-welded-panel', file: '3d-fence-panel.webp', alt: 'Stacked green V-bend welded wire fence panels' },
     { category: 'laser-cut-panels', slug: 'hexagon-square', file: 'laser-hexagon-square-preview.jpg', alt: 'Hexagon and square laser-cut panel sample' },
     { category: 'laser-cut-panels', slug: 'hexagon-square', file: 'laser-hexagon-square-detail.jpg', alt: 'Detail of the dark-finish hexagon and square panel sample' },
     { category: 'number-perforated', slug: 'mill-3', file: 'mill-3-060.png', alt: '3 No. perforated sheet, 0.60 mm hole — Garg Industrial Mesh' },

@@ -401,6 +401,7 @@ function buildDesignTech(design, category) {
     catSlug === 'fiber-mesh' ||
     catSlug === 'binding-wire' ||
     catSlug === 'laser-cut-panels' ||
+    catSlug === '3d-fence' ||
     catSlug === 'construction-net' ||
     catSlug === 'chicken-mesh'
   ) {

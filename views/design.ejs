@@ -1,6 +1,7 @@
 <%
   const catSlug = (category && category.slug) || '';
-  const fullPhotoGallery = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali'].includes(catSlug);
+  const fullPhotoGallery = ['bird-spikes', 'monkey-spikes', 'pop-plaster-jali', '3d-fence'].includes(catSlug);
+  const quoteWithoutMaterial = Boolean(buyingGuide?.quoteFields);
   const polycarbonateBirdSpikes = catSlug === 'bird-spikes' && design.slug === 'polycarbonate-bird-spikes';
   const isPerforatedSheet = catSlug.startsWith('perforated-');
 %>
@@ -15,7 +16,7 @@
       <p class="wiz-kicker">Step 3 of 3</p>
       <h1><%= design.name %></h1>
       <p class="wiz-help"><%= designSummary %></p>
-      <% if (selected) { %><a href="#product-quote" class="area-link wiz-jump-quote">Jump to quote &amp; WhatsApp ↓</a><% } %>
+      <% if (selected || quoteWithoutMaterial) { %><a href="#product-quote" class="area-link wiz-jump-quote">Jump to quote &amp; WhatsApp ↓</a><% } %>
     </header>
 
     <div class="wiz-step3">
@@ -96,6 +97,7 @@
       </div>
 
       <div class="wiz-materials">
+        <% if (materials.length) { %>
         <p class="wiz-mat-label">Options</p>
         <div class="wiz-mat-list" role="list">
           <% materials.forEach(function(m){ %>
@@ -109,10 +111,12 @@
           </a>
           <% }); %>
         </div>
+        <% } %>
 
-        <% if (selected) { %>
+        <% if (selected || quoteWithoutMaterial) { %>
         <div class="wiz-quote glass" id="product-quote">
-          <p class="wiz-quote-sum"><strong><%= design.name %></strong> · <%= selected.name %></p>
+          <p class="wiz-quote-sum"><strong><%= design.name %></strong><% if (selected) { %> · <%= selected.name %><% } %></p>
+          <% if (quoteWithoutMaterial) { %><p class="wiz-help">Share the requirements you know. Dimensions, finish and availability are confirmed on the quote.</p><% } %>
           <% if (chainColour) { %><p>Choose a PVC-coated colour</p><div class="filter-chips" aria-label="PVC-coated chain link colour"><% ['green', 'blue', 'grey'].forEach(function(colour) { %><a class="area-link<%= chainColour === colour ? ' is-on' : '' %>" href="/products/<%= category.slug %>/<%= design.slug %>?material=pvc-coated&amp;color=<%= colour %>"<% if (chainColour === colour) { %> aria-current="true"<% } %>><span aria-hidden="true" style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #777;background:<%= colour %>"></span> <%= colour.charAt(0).toUpperCase() + colour.slice(1) %></a><% }); %></div><p class="wiz-help">Confirm colour, opening and dimensions when ordering.</p><% } %>
           <% if (catSlug === 'bird-spikes' && design.slug === 'polycarbonate-bird-spikes') { %><p>Choose a duty</p><div class="filter-chips" aria-label="Bird spike duty"><% ['medium', 'heavy'].forEach(function(duty) { %><a class="area-link<%= birdDuty === duty ? ' is-on' : '' %>" href="/products/<%= category.slug %>/<%= design.slug %>?material=<%= selected.slug %>&amp;duty=<%= duty %>"<% if (birdDuty === duty) { %> aria-current="true"<% } %>><%= duty === 'medium' ? 'Medium Duty' : 'Heavy Duty' %></a><% }); %></div><p class="wiz-help">Confirm the dimensions and quantity for your selected option.</p><% } %>
           <% if (materialInfo && materialInfo.short_desc) { %><p class="wiz-help"><%= materialInfo.short_desc %></p><% } %>

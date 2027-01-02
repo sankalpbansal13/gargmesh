@@ -1,8 +1,46 @@
-<label>Specifications
+<% const fields = buyingGuide?.quoteFields; %>
+<% if (fields) { %>
+<fieldset>
+  <legend>Panel requirements (optional)</legend>
+  <% fields.forEach(function(field) { %>
+  <label><%= field.label %>
+    <% if (field.hint) { %><span class="form-hint"><%= field.hint %></span><% } %>
+    <% if (field.options) { %>
+    <select name="<%= field.name %>" data-wa-spec="<%= field.label %>">
+      <option value="">Choose a package</option>
+      <% field.options.forEach(function(option) { %>
+      <option value="<%= option %>"<%= typeof selectedFencePackage !== "undefined" && selectedFencePackage === option ? " selected" : "" %>><%= option %></option>
+      <% }); %>
+    </select>
+    <% } else { %>
+    <input type="text" name="<%= field.name %>" maxlength="120" data-wa-spec="<%= field.label %>">
+    <% } %>
+  </label>
+  <% if (field.name === 'fence_package') { %>
+  <figure class="fence-kit-preview">
+    <img src="/images/3d-fence-mounting-kit-detail.webp" width="960" height="640" loading="lazy" alt="Green fence posts and clamps alongside metal nuts, bolts and washers">
+    <figcaption><strong>Fence panels + complete mounting kit</strong><br>Illustration of posts, clamps, nuts, bolts and washers. Exact fittings are confirmed on quote. <a class="area-link" href="/products/3d-fence#mounting-details">See the actual clamp and fittings photos</a></figcaption>
+  </figure>
+  <div class="fence-kit-extra" data-fence-kit-extra="<%= field.options[1] %>">
+    <a href="/images/3d-fence-concertina-brackets.webp" aria-label="View the full concertina bracket photo">
+      <img src="/images/3d-fence-concertina-brackets.webp" width="1200" height="526" loading="lazy" alt="Green V-shaped concertina mounting brackets">
+    </a>
+    <label for="fence-concertina-bracket"><input type="checkbox" id="fence-concertina-bracket" name="fence_concertina_bracket" value="Yes" data-wa-spec="Concertina mounting bracket"> Add concertina mounting brackets</label>
+    <p class="form-hint">Optional with the complete mounting kit. The bracket supports a concertina coil above the fence. Coil supply can be requested separately.</p>
+  </div>
+  <% } %>
+  <% }); %>
+</fieldset>
+<% } %>
+<label><%= fields ? 'Other specifications' : 'Specifications' %>
+  <% if (fields) { %>
+  <span id="catalog-spec-hint" class="form-hint">Total fence run, layout or drawing reference</span>
+  <% } else { %>
   <span id="catalog-spec-hint" class="form-hint"><%= buyingGuide?.specs || 'Size, material and intended use' %>.</span>
+  <% } %>
   <textarea name="specifications" rows="3" maxlength="1000" aria-describedby="catalog-spec-hint"></textarea>
 </label>
-<label>Quantity and unit <input type="text" name="quantity" maxlength="120" placeholder="e.g. 10 rolls"></label>
-<label>Delivery PIN <input type="text" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+<label>Quantity and unit <input type="text" name="quantity" maxlength="120" placeholder="<%= fields ? 'e.g. 10 panels' : 'e.g. 10 rolls' %>"></label>
+<label>Delivery PIN <input type="text" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"<% if (fields) { %> data-wa-spec="Delivery PIN"<% } %>></label>
 <% if (pinError) { %><p class="form-error" role="alert">Enter a valid six-digit delivery PIN, or leave it blank.</p><% } %>
-<label>Additional details <textarea name="message" rows="2" maxlength="2000"></textarea></label>
+<% if (!fields) { %><label>Additional details <textarea name="message" rows="2" maxlength="2000"></textarea></label><% } %>

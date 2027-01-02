@@ -1638,3 +1638,61 @@ html:not(.js-anim) .reveal-stagger > * { opacity: 1; transform: none; }
   white-space: nowrap;
   border: 0;
 }
+
+.fence-kit-preview {
+  max-width: 27rem;
+  margin: .75rem 0 1.25rem;
+}
+.fence-kit-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.fence-kit-preview figcaption {
+  margin-top: .5rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.fence-kit-preview strong { color: var(--text); }
+
+.fence-package-grid { grid-template-columns: 1fr; max-width: 64rem; }
+@media (min-width: 650px) {
+  .fence-package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fence-package-grid .fence-package-media { aspect-ratio: 3 / 2; }
+.fence-package-grid .fence-package-media img { width: 100%; height: 100%; object-fit: contain; }
+.fence-package-grid .wiz-card { display: flex; flex-direction: column; }
+.fence-package-grid .wiz-card-body { display: flex; flex-direction: column; flex: 1; align-items: flex-start; }
+.fence-package-action { padding-top: .9rem; margin-top: auto; color: var(--amber); font-weight: 700; }
+.fence-package-note { margin-top: 1rem; }
+
+.fence-hardware { max-width: 64rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+.fence-hardware-grid { display: grid; gap: 1rem; }
+.fence-hardware-grid figure { margin: 0; min-width: 0; }
+.fence-hardware-grid a { display: block; }
+.fence-hardware-grid img {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+}
+.fence-hardware-grid .fence-hardware-connection img { max-height: none; }
+.fence-hardware-grid figcaption { padding: .65rem 0 .25rem; }
+.fence-hardware-grid figcaption p { margin: .2rem 0 0; }
+@media (min-width: 720px) {
+  .fence-hardware-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .fence-hardware-connection { grid-row: span 2; }
+}
+
+.fence-kit-extra { max-width: 27rem; margin: 1rem 0; }
+.fence-kit-extra img { width: 100%; height: auto; border-radius: var(--radius-sm); }
+.fence-kit-extra label { margin: .65rem 0 .2rem; }
+.fence-parts-list { display: grid; gap: .75rem 1.5rem; }
+.fence-parts-list dt { font-weight: 700; }
+.fence-parts-list dd { margin: .15rem 0 0; color: var(--muted); }
+@media (min-width: 650px) {
+  .fence-parts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

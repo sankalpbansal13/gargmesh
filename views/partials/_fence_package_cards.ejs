@@ -1,0 +1,84 @@
+<%
+const [panelsOnly, completeKit] = buyingGuide.quoteFields.find(field => field.name === 'fence_package').options;
+const fencePath = '/products/3d-fence/' + fenceDesign.slug;
+const packages = [
+  {
+    title: panelsOnly,
+    image: fenceDesign.image,
+    alt: 'Stacked green 3D V-bend welded fence panels',
+    description: 'Green V-bend welded mesh panels for sites with compatible posts and hardware.',
+    action: 'Quote panels only'
+  },
+  {
+    title: completeKit,
+    image: '/images/3d-fence-mounting-kit-detail.webp',
+    alt: 'Illustration of green fence posts, mounting clips, nuts, bolts and washers',
+    description: 'Fence panels with posts, clamps, nuts, bolts and other fittings for your layout. Hardware shown for illustration.',
+    action: 'Quote the complete kit'
+  }
+];
+%>
+<div class="wiz-grid fence-package-grid">
+  <% packages.forEach(function(item) { %>
+  <a class="wiz-card" href="<%= fencePath %>?package=<%= encodeURIComponent(item.title) %>#product-quote">
+    <div class="wiz-card-media fence-package-media">
+      <% if (item.image) { %>
+      <img src="<%= item.image %>" alt="<%= item.alt %>" width="960" height="640">
+      <% } %>
+    </div>
+    <div class="wiz-card-body">
+      <h2><%= item.title %></h2>
+      <p><%= item.description %></p>
+      <span class="fence-package-action"><%= item.action %> <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+  <% }); %>
+</div>
+<p class="wiz-help fence-package-note">Panel sizes, hardware quantities and pricing are confirmed on quote.</p>
+
+<section class="wiz-detail">
+  <h2 class="wiz-detail-title">3D fence supply for builders and contractors</h2>
+  <p>Use rigid V-bend fence panels for residential society boundaries, commercial sites and industrial compounds. If your site already has posts, send the clear distance between them and a photo of the existing fixing. For a new site, request panels and mounting hardware together.</p>
+  <h3>What to send for a project quote</h3>
+  <ul class="post-ul">
+    <li>Fence length and required height. Attach or reference a drawing if available.</li>
+    <li>Corner and end points, gate openings, and any existing posts or wall bases.</li>
+    <li>Panel count if known, finish or colour, delivery PIN and required delivery date.</li>
+  </ul>
+  <p>Garg Industrial Mesh supplied green 3D welded mesh panels to the firm that installed them at <a class="area-link" href="/projects#metro-fencing">Karkarduma Metro Station</a>.</p>
+  <p><a class="area-link" href="<%= fencePath %>">View panel details and request a fence quote</a></p>
+</section>
+
+<section class="wiz-detail fence-hardware id="mounting-details" aria-labelledby="mounting-details-title">
+  <h2 class="wiz-detail-title" id="mounting-details-title">How the fence kit fits together</h2>
+  <div class="fence-hardware-grid">
+    <figure class="fence-hardware-connection">
+      <a href="/images/3d-fence-clamp-connection.webp" aria-label="View the full clamp connection photo">
+        <img src="/images/3d-fence-clamp-connection.webp" width="1200" height="900" loading="lazy" alt="Close-up of the bolt and nut at the green fence clamp connection">
+      </a>
+      <figcaption><strong>Clamp connection close-up</strong><p>The bolt and nut secure the clamp at the fence connection. The post and fasteners are quoted to suit your site.</p></figcaption>
+    </figure>
+    <figure>
+      <a href="/images/3d-fence-panel-clamp.webp" aria-label="View the full fence clamp photo">
+        <img src="/images/3d-fence-panel-clamp.webp" width="900" height="1200" loading="lazy" alt="Green curved fence clamp with two bolt holes and a backing plate">
+      </a>
+      <figcaption><strong>Panel clamp and backing plate</strong><p>Hold the mesh edge at the post connection.</p></figcaption>
+    </figure>
+    <figure>
+      <a href="/images/3d-fence-concertina-brackets.webp" aria-label="View the full concertina bracket photo">
+        <img src="/images/3d-fence-concertina-brackets.webp" width="1200" height="526" loading="lazy" alt="Stack of green V-shaped concertina mounting brackets">
+      </a>
+      <figcaption><strong>Concertina mounting bracket</strong><p>Supports the concertina coil above the fence. Request these brackets as an optional extra with the complete kit.</p></figcaption>
+    </figure>
+  </div>
+  <h3>What each part does</h3>
+  <dl class="fence-parts-list">
+    <div><dt>V-bend mesh panel</dt><dd>Forms the fence between posts. The bends stiffen the panel.</dd></div>
+    <div><dt>Fence post</dt><dd>Supports the panel and keeps it upright.</dd></div>
+    <div><dt>Clamp and backing plate</dt><dd>Grip the mesh edge at the post.</dd></div>
+    <div><dt>Bolts, nuts and washers</dt><dd>Fasten the joint. Washers spread the load at the contact surface.</dd></div>
+    <div><dt>Base plate and anchors</dt><dd>Secure the post to a suitable base where that mounting style is specified.</dd></div>
+    <div><dt>Post cap</dt><dd>Covers the open top of the post.</dd></div>
+    <div><dt>Concertina mounting bracket</dt><dd>Optional support for a concertina coil above the fence.</dd></div>
+  </dl>
+</section>
