@@ -365,7 +365,8 @@ const sectors = [
     meta_description: 'Bulk welded mesh & chain link for Bawana Industrial Area Delhi factories. Call 9910238277.',
     intro: "Bawana Industrial Area is one of Delhi's largest planned industrial estates in the north-west. Garg Industrial Mesh supplies bulk SS, GI and MS welded mesh, perforated sheets and chain link fencing to Bawana factories and warehouse operators for machine guards, screens, cages and perimeter fencing.",
     zones: "Bawana Industrial Area sectors and flatted factories, Narela industrial approach, and GT Karnal Road warehouse belt.",
-    delivery: "For delivery to Bawana, share your site PIN code, order dimensions and quantity. Confirm availability, freight and dispatch with your quote.",
+    delivery: "Orders ship from Sector 9, Noida. Share the plot or sector, delivery PIN, receiving hours and unloading requirements so we can confirm freight and dispatch.",
+    featuredCategorySlugs: ['ss-welded-mesh', 'perforated-ms-gi-ss-al', 'chain-link-mesh', 'expanded-mesh'],
     products: ['GI Welded Mesh', 'MS Welded Mesh', 'Chain Link Fence', 'MS Perforated Sheet'],
     related: ['wazirpur-delhi', 'north-delhi', 'rohini-delhi'],
     faq: [

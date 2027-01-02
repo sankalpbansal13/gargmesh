@@ -979,6 +979,7 @@ app.get('/sectors/:slug', (req, res) => {
   const categories = enrichCategories(db.prepare(
     'SELECT * FROM categories WHERE deleted = 0 ORDER BY sort_order ASC, name ASC'
   ).all());
+  const featured = sector.featuredCategorySlugs?.flatMap(slug => categories.filter(category => category.slug === slug)) || [];
   const related = relatedLocalities(sector);
   const locName = sector.locality || sector.sector;
   const breadcrumb = {
@@ -1001,11 +1002,18 @@ app.get('/sectors/:slug', (req, res) => {
   const extraLd = faqLd ? [breadcrumb, localBusiness, faqLd] : [breadcrumb, localBusiness];
   const metaDesc = sector.meta_description || `Wire mesh, perforated sheet, welded mesh & fencing supplier in ${locName}, ${sector.city}. Garg Industrial Mesh delivers across ${locName}. Get a quote.`;
   res.locals.waText = `Hi Garg Industrial Mesh, I need wire mesh in ${locName}, ${sector.city}. Please share price & availability.`;
+  if (featured.length) {
+    res.locals.waText = [
+      'Hello Garg Industrial Mesh, I need a delivery quote for ' + locName + ', ' + sector.city + '.',
+      '', 'Product and specifications —', 'Quantity and unit —', 'Delivery PIN —',
+      'Plot or receiving details —', '', 'Please confirm price, availability and freight.'
+    ].join('\n');
+  }
   res.render('sector', {
     title: sector.title + ' | Garg Industrial Mesh',
     meta_description: metaDesc.length > 155 ? metaDesc.slice(0, 152) + '…' : metaDesc,
-    sector, categories, related, extraLd, page: 'sector',
-    sent: req.query.sent === '1'
+    sector, categories: featured.length ? featured : categories, related, extraLd, page: 'sector',
+    sent: req.query.sent === '1', pinError: req.query.pin_error === '1'
   });
 });
 

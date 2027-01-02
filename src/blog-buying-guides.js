@@ -1,4 +1,14 @@
 ﻿const profiles = {
+  'rice-mill-jali-which-hole-number': {
+    product: 'number-perforated', label: 'Compare rice mill jali hole numbers', showProductNearIntro: true,
+    fields: ['Machine and screen position', 'Hole number or measured diameter', 'Finished size, material and quantity', 'Delivery PIN code'],
+    related: []
+  },
+  'monkey-protection-noida-high-rise-balconies': {
+    product: 'monkey-spikes', label: 'View polycarbonate monkey deterrent strips', showProductNearIntro: true,
+    fields: ['Site and surface', 'Approximate ledge length', 'Delivery PIN code'],
+    related: ['bird-mesh-vs-bird-spikes-for-balconies']
+  },
   'chicken-mesh-murga-jali-hexagonal': {
     product: 'chicken-mesh', label: 'Browse GI chicken mesh (murga jali)', showProductNearIntro: true,
     extraProduct: 'pop-plaster-jali', extraLabel: 'Compare square POP plaster jali',

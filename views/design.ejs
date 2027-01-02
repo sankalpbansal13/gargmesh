@@ -16,7 +16,7 @@
       <p class="wiz-kicker">Step 3 of 3</p>
       <h1><%= design.name %></h1>
       <p class="wiz-help"><%= designSummary %></p>
-      <% if (selected || quoteWithoutMaterial) { %><a href="#product-quote" class="area-link wiz-jump-quote">Jump to quote &amp; WhatsApp ↓</a><% } %>
+      <% if (selected || quoteWithoutMaterial) { %><a href="#product-quote" class="area-link wiz-jump-quote">Get a quote ↓</a><% } else if (materials.length) { %><a href="#product-materials" class="area-link wiz-jump-quote">Choose a material for a quote ↓</a><% } %>
     </header>
 
     <div class="wiz-step3">
@@ -98,7 +98,7 @@
 
       <div class="wiz-materials">
         <% if (materials.length) { %>
-        <p class="wiz-mat-label">Options</p>
+        <p class="wiz-mat-label" id="product-materials">Material options</p>
         <div class="wiz-mat-list" role="list">
           <% materials.forEach(function(m){ %>
           <a role="listitem"
